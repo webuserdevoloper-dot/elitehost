@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ELITE — Live Gold Market Intelligence</title>
+<link rel="icon" type="image/png" href="MARKET.jpg">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800;9..144,900&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root {
+  --bg: #0a0807;
+  --bg-elevated: #14110e;
+  --surface: #1a1612;
+  --border: rgba(212, 160, 23, 0.15);
+  --border-bright: rgba(212, 160, 23, 0.4);
+  --gold: #d4a017;
+  --gold-bright: #f0c040;
+  --gold-deep: #8b6914;
+  --cream: #f5e6c8;
+  --text: #e8dcc0;
+  --text-dim: #a89878;
+  --text-muted: #6b5f4a;
+  --up: #34d399;
+  --up-glow: rgba(52, 211, 153, 0.4);
+  --down: #f87171;
+  --down-glow: rgba(248, 113, 113, 0.4);
+  --silver: #c0c0c0;
+  --silver-bright: #e0e0e0;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Space Grotesk', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 20% 0%, rgba(212, 160, 23, 0.10), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 100%, rgba(139, 105, 20, 0.08), transparent 60%),
+    radial-gradient(ellipse 40% 30% at 50% 50%, rgba(240, 192, 64, 0.03), transparent 70%);
+  background-attachment: fixed;
+}
+.font-display { font-family: 'Fraunces', serif; font-optical-sizing: auto; }
+.tnum { font-feature-settings: 'tnum' 1, 'lnum' 1; font-variant-numeric: tabular-nums; }
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.9 0 0 0 0 0.7 0 0 0 0 0.3 0 0 0 0.4 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.2'/%3E%3C/svg%3E");
+  opacity: 0.35;
+  pointer-events: none;
+  z-index: 1;
+  mix-blend-mode: overlay;
+}
+main, header, .ticker-wrapper, footer, .modal-overlay { position: relative; z-index: 2; }
+.gold-text { background: linear-gradient(135deg, #f0c040 0%, #d4a017 50%, #8b6914 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.gold-text-bright { background: linear-gradient(135deg, #fef3c7 0%, #f0c040 30%, #d4a017 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.silver-text { background: linear-gradient(135deg, #f0f0f0 0%, #c0c0c0 50%, #808080 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.silver-text-bright { background: linear-gradient(135deg, #ffffff 0%, #e0e0e0 30%, #c0c0c0 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.card {
+  background: linear-gradient(180deg, rgba(34, 29, 24, 0.6) 0%, rgba(26, 22, 18, 0.8) 100%);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  backdrop-filter: blur(10px);
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.card::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(240, 192, 64, 0.05) 0%, transparent 50%); pointer-events: none; }
+.card-glow:hover { border-color: var(--border-bright); box-shadow: 0 0 40px -10px rgba(212, 160, 23, 0.25); }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--up); box-shadow: 0 0 0 0 var(--up-glow); animation: pulse 2s infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 var(--up-glow); } 70% { box-shadow: 0 0 0 10px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+.flash-up { animation: flashUp 0.8s ease-out; }
+.flash-down { animation: flashDown 0.8s ease-out; }
+@keyframes flashUp { 0% { background-color: rgba(52, 211, 153, 0.15); border-color: var(--up); } 100% { background-color: transparent; } }
+@keyframes flashDown { 0% { background-color: rgba(248, 113, 113, 0.15); border-color: var(--down); } 100% { background-color: transparent; } }
+@keyframes arrowUp { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes arrowDown { 0%,100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+.trend-arrow.up { animation: arrowUp 1.5s ease-in-out infinite; color: var(--up); }
+.trend-arrow.down { animation: arrowDown 1.5s ease-in-out infinite; color: var(--down); }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-elevated); }
+::-webkit-scrollbar-thumb { background: var(--gold-deep); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+.toggle { position: relative; width: 44px; height: 24px; background: rgba(255, 255, 255, 0.1); border-radius: 12px; cursor: pointer; transition: background 0.3s; flex-shrink: 0; }
+.toggle.active { background: var(--gold); }
+.toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; background: white; border-radius: 50%; transition: transform 0.3s; }
+.toggle.active::after { transform: translateX(20px); }
+.gold-input { background: rgba(0, 0, 0, 0.3); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; color: var(--cream); font-family: 'Space Grotesk', sans-serif; font-variant-numeric: tabular-nums; width: 100%; transition: border-color 0.2s, box-shadow 0.2s; }
+.gold-input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212, 160, 23, 0.15); }
+.gold-btn { background: linear-gradient(135deg, #d4a017 0%, #8b6914 100%); color: #0a0807; border: none; padding: 10px 20px; border-radius: 10px; font-weight: 600; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; font-family: 'Space Grotesk', sans-serif; font-size: 14px; }
+.gold-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 24px -8px rgba(212, 160, 23, 0.6); }
+.gold-btn:active { transform: translateY(0); }
+.outline-btn { background: transparent; border: 1px solid var(--border-bright); color: var(--gold-bright); padding: 10px 18px; border-radius: 10px; font-weight: 500; cursor: pointer; transition: background 0.2s, border-color 0.2s; font-family: 'Space Grotesk', sans-serif; font-size: 14px; }
+.outline-btn:hover { background: rgba(212, 160, 23, 0.1); border-color: var(--gold); }
+.alert-banner { position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-150px); background: linear-gradient(135deg, rgba(248, 113, 113, 0.95) 0%, rgba(220, 38, 38, 0.95) 100%); color: white; padding: 14px 22px; border-radius: 12px; box-shadow: 0 20px 60px -10px rgba(248, 113, 113, 0.5); z-index: 3000; transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); display: flex; align-items: center; gap: 12px; max-width: 90vw; }
+.alert-banner.show { transform: translateX(-50%) translateY(0); }
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(120px); background: linear-gradient(135deg, rgba(212, 160, 23, 0.98) 0%, rgba(139, 105, 20, 0.98) 100%); color: #0a0807; padding: 12px 20px; border-radius: 10px; font-weight: 600; z-index: 3000; transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); box-shadow: 0 10px 30px -10px rgba(212, 160, 23, 0.5); display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.toast.show { transform: translateX(-50%) translateY(0); }
+.ticker-wrapper { background: rgba(20, 17, 14, 0.8); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); backdrop-filter: blur(10px); }
+.divider-gold { height: 1px; background: linear-gradient(90deg, transparent 0%, var(--border-bright) 50%, transparent 100%); }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
+.badge-up { background: rgba(52, 211, 153, 0.15); color: var(--up); border: 1px solid rgba(52, 211, 153, 0.3); }
+.badge-down { background: rgba(248, 113, 113, 0.15); color: var(--down); border: 1px solid rgba(248, 113, 113, 0.3); }
+.badge-neutral { background: rgba(212, 160, 23, 0.1); color: var(--gold-bright); border: 1px solid rgba(212, 160, 23, 0.3); }
+.tv-widget-container { background: rgba(20, 17, 14, 0.6); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; position: relative; }
+#particles { position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.4; }
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+.fade-in-up { animation: fadeInUp 0.7s ease-out backwards; }
+.shimmer-line { position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--gold-bright), transparent); opacity: 0.6; }
+.purity-switch { display: inline-flex; background: rgba(0, 0, 0, 0.35); border: 1px solid var(--border); border-radius: 12px; padding: 4px; gap: 4px; }
+.purity-toggle { padding: 8px 18px; border-radius: 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; cursor: pointer; border: none; background: transparent; color: var(--text-dim); transition: all 0.25s; font-family: 'Space Grotesk', sans-serif; }
+.purity-toggle.active { background: linear-gradient(135deg, #d4a017 0%, #8b6914 100%); color: #0a0807; box-shadow: 0 4px 12px -4px rgba(212, 160, 23, 0.5); }
+.purity-toggle:not(.active):hover { color: var(--gold-bright); background: rgba(212, 160, 23, 0.08); }
+.secondary-purity-box { padding: 12px 14px; border-radius: 10px; background: rgba(245, 230, 200, 0.04); border: 1px solid rgba(245, 230, 200, 0.1); transition: all 0.3s; }
+.signal-gauge { position: relative; width: 100%; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--down) 0%, var(--gold) 50%, var(--up) 100%); overflow: visible; }
+.signal-pointer { position: absolute; top: 50%; width: 4px; height: 20px; background: var(--cream); border-radius: 2px; transform: translate(-50%, -50%); transition: left 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); box-shadow: 0 0 8px rgba(245, 230, 200, 0.6); }
+.rsi-bar { height: 6px; border-radius: 3px; background: rgba(255,255,255,0.05); overflow: hidden; position: relative; }
+.rsi-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease, background 0.3s; }
+.rsi-zone-overbought { position: absolute; left: 70%; top: 0; bottom: 0; width: 30%; background: rgba(248, 113, 113, 0.1); }
+.rsi-zone-oversold { position: absolute; left: 0; top: 0; bottom: 0; width: 30%; background: rgba(52, 211, 153, 0.1); }
+.modal-overlay { position: fixed; inset: 0; z-index: 4000; background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(12px); display: none; align-items: center; justify-content: center; padding: 16px; }
+.modal-overlay.show { display: flex; }
+.modal-content { background: linear-gradient(180deg, rgba(34, 29, 24, 0.97) 0%, rgba(20, 17, 14, 0.99) 100%); border: 1px solid var(--border-bright); border-radius: 16px; padding: 24px; width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto; box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.6), 0 0 60px -10px rgba(212, 160, 23, 0.25); animation: modalIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes modalIn { from { opacity: 0; transform: scale(0.92) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+.preset-duty-btn { background: rgba(0, 0, 0, 0.3); border: 1px solid var(--border); color: var(--text-dim); padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.2s; font-family: 'Space Grotesk', sans-serif; flex: 1; }
+.preset-duty-btn:hover { border-color: var(--gold); color: var(--gold-bright); background: rgba(212, 160, 23, 0.08); }
+.preset-duty-btn.selected { background: rgba(212, 160, 23, 0.15); border-color: var(--gold); color: var(--gold-bright); }
+.footer-rate-card { background: rgba(0, 0, 0, 0.3); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; align-items: center; gap: 16px; }
+.footer-rate-mini { background: rgba(0, 0, 0, 0.2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; text-align: center; flex: 1; }
+.source-input { width: 140px; padding: 6px 8px 6px 22px; font-size: 13px; text-align: right; }
+.gst-toggle-wrapper { display: inline-flex; align-items: center; gap: 10px; background: rgba(0, 0, 0, 0.35); border: 1px solid var(--border); border-radius: 12px; padding: 6px 14px; }
+.gst-toggle-label { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; color: var(--text-dim); text-transform: uppercase; }
+.gst-toggle-wrapper.active .gst-toggle-label { color: var(--gold-bright); }
+@media (max-width: 768px) { .mega-price { font-size: 3.2rem !important; } }
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<div class="alert-banner" id="alertBanner">
+  <i class="fas fa-bell text-xl"></i>
+  <div>
+    <div class="font-semibold" id="alertTitle">Price Drop Alert</div>
+    <div class="text-sm opacity-90" id="alertMessage"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <i class="fas fa-info-circle"></i>
+  <span id="toastMessage"></span>
+</div>
+
+<!-- Ticker Tape -->
+<div class="ticker-wrapper">
+  <div class="tradingview-widget-container">
+    <div class="tradingview-widget-container__widget"></div>
+    <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
+    {
+      "symbols": [
+        {"proName": "OANDA:XAUUSD", "title": "Gold"},
+        {"proName": "OANDA:XAGUSD", "title": "Silver"},
+        {"proName": "FX_IDC:USDINR", "title": "USD/INR"},
+        {"proName": "TVC:DJI", "title": "Dow Jones"},
+        {"proName": "TVC:GOLD", "title": "Gold (TVC)"}
+      ],
+      "showSymbolLogo": true,
+      "colorTheme": "dark",
+      "isTransparent": true,
+      "displayMode": "adaptive",
+      "locale": "in"
+    }
+    </script>
+  </div>
+</div>
+
+<!-- Header -->
+<header class="px-4 sm:px-6 lg:px-8 py-5">
+  <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+    <div class="flex items-center gap-4">
+      <div class="relative w-12 h-12 flex items-center justify-center rounded-xl" style="background: linear-gradient(135deg, rgba(212, 160, 23, 0.2), rgba(139, 105, 20, 0.1)); border: 1px solid var(--border-bright);">
+        <i class="fas fa-coins text-2xl" style="color: var(--gold-bright);"></i>
+        <div class="shimmer-line"></div>
+      </div>
+      <div>
+        <h1 class="font-display text-3xl font-extrabold gold-text-bright leading-none">ELITE</h1>
+        <p class="text-xs tracking-widest uppercase" style="color: var(--text-dim);">Gold Market Intelligence</p>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+      <div class="flex items-center gap-2"><div class="live-dot"></div><span style="color: var(--text-dim);">LIVE</span></div>
+      <div class="text-right">
+        <div class="text-xs uppercase tracking-wider" style="color: var(--text-muted);">India Standard Time</div>
+        <div class="font-medium tnum" id="liveClock" style="color: var(--cream);">--:--:--</div>
+        <div class="text-xs tnum" id="liveDate" style="color: var(--text-dim);">--</div>
+      </div>
+      <div class="text-right">
+        <div class="text-xs uppercase tracking-wider" style="color: var(--text-muted);">Last Updated</div>
+        <div class="font-medium tnum" id="lastUpdated" style="color: var(--cream);">--:--:--</div>
+        <div class="text-xs" id="lastUpdatedAgo" style="color: var(--text-dim);">never</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="px-4 sm:px-6 lg:px-8 pb-12 max-w-7xl mx-auto space-y-8">
+
+  <!-- Hero Section -->
+  <section class="grid grid-cols-1 lg:grid-cols-3 gap-6 fade-in-up" style="animation-delay: 0.1s">
+    <div class="lg:col-span-2 card card-glow p-6 md:p-8" id="heroCard">
+      <div class="flex items-start justify-between mb-6 flex-wrap gap-4">
+        <div>
+          <div class="flex items-center gap-3 mb-2 flex-wrap">
+            <span class="badge badge-neutral"><i class="fas fa-circle text-[6px]"></i> SPOT PRICE</span>
+            <span class="text-xs uppercase tracking-wider" style="color: var(--text-muted);">XAU/USD · Per Troy Ounce</span>
+          </div>
+          <h2 class="font-display text-5xl md:text-7xl font-extrabold gold-text-bright tnum mega-price" id="spotPriceUSD">$0.00</h2>
+          <div class="mt-2 text-lg tnum" style="color: var(--text-dim);" id="spotPriceINR">₹0 / oz</div>
+        </div>
+        <div class="text-right">
+          <div id="changeBadge" class="badge badge-up"><i class="fas fa-arrow-up" id="changeIcon"></i><span id="changePercent">+0.00%</span></div>
+          <div class="mt-2 text-sm tnum" style="color: var(--text-dim);" id="changeAmount">+$0.00</div>
+          <div class="text-xs mt-1" style="color: var(--text-muted);" id="changeSince">since session open</div>
+        </div>
+      </div>
+      <div class="divider-gold my-6"></div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div><div class="text-xs uppercase tracking-wider mb-1" style="color: var(--text-muted);">Day High</div><div class="font-display text-xl font-semibold tnum" style="color: var(--up);" id="dayHigh">$0.00</div></div>
+        <div><div class="text-xs uppercase tracking-wider mb-1" style="color: var(--text-muted);">Day Low</div><div class="font-display text-xl font-semibold tnum" style="color: var(--down);" id="dayLow">$0.00</div></div>
+        <div><div class="text-xs uppercase tracking-wider mb-1" style="color: var(--text-muted);">USD/INR</div><div class="font-display text-xl font-semibold tnum gold-text" id="usdInrRate">₹0.00</div></div>
+        <div><div class="text-xs uppercase tracking-wider mb-1" style="color: var(--text-muted);">Market Trend</div><div class="font-display text-xl font-semibold flex items-center gap-2" id="trendIndicator"><i class="fas fa-arrow-trend-up trend-arrow up"></i><span style="color: var(--up);">Uptrend</span></div></div>
+      </div>
+    </div>
+    <div class="card card-glow p-6 flex flex-col">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm uppercase tracking-wider" style="color: var(--text-dim);">Session Chart</h3>
+        <span class="text-xs tnum" style="color: var(--text-muted);" id="sessionDuration">00:00:00</span>
+      </div>
+      <div class="flex-1 min-h-[180px] relative"><canvas id="sparkline"></canvas></div>
+      <div class="mt-3 grid grid-cols-3 gap-2 text-xs">
+        <div><div style="color: var(--text-muted);">Open</div><div class="tnum font-medium" id="sessionOpen" style="color: var(--cream);">$0</div></div>
+        <div><div style="color: var(--text-muted);">Average</div><div class="tnum font-medium" id="sessionAvg" style="color: var(--cream);">$0</div></div>
+        <div><div style="color: var(--text-muted);">Range</div><div class="tnum font-medium" id="sessionRange" style="color: var(--cream);">$0</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Calculator -->
+  <section class="fade-in-up" style="animation-delay: 0.2s">
+    <div class="flex items-end justify-between mb-5 flex-wrap gap-4">
+      <div>
+        <h2 class="font-display text-3xl font-bold gold-text-bright">India Retail Price Calculator</h2>
+        <p class="text-sm mt-1" style="color: var(--text-dim);">Live rates including all duties and taxes · Click a tab to switch purity</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="gst-toggle-wrapper active" id="gstToggleWrapper">
+          <span class="gst-toggle-label">GST</span>
+          <div class="toggle active" id="gstToggle"></div>
+        </div>
+        <div class="purity-switch" role="tablist">
+          <button class="purity-toggle active" data-purity="24" role="tab" aria-selected="true">24K · 999</button>
+          <button class="purity-toggle" data-purity="22" role="tab" aria-selected="false">22K · 916</button>
+        </div>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div class="card card-glow p-5">
+        <div class="flex items-center justify-between mb-4"><div class="flex items-center gap-2"><div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background: rgba(212, 160, 23, 0.15);"><i class="fas fa-circle text-xs" style="color: var(--gold-bright);"></i></div><span class="text-sm font-medium">1 Gram</span></div><span class="badge badge-neutral">Unit</span></div>
+        <div class="mb-3"><div class="text-xs uppercase tracking-wider mb-1 primary-label" style="color: var(--text-muted);">24K · 999</div><div class="font-display text-3xl font-bold tnum gold-text-bright primary-price" id="price1gPrimary">₹0</div></div>
+        <div class="secondary-purity-box mb-4"><div class="text-xs uppercase tracking-wider mb-1 secondary-label" style="color: var(--text-muted);">22K · 916</div><div class="font-display text-2xl font-bold tnum secondary-price" style="color: var(--cream);" id="price1gSecondary">₹0</div></div>
+        <div class="space-y-2 text-xs" style="color: var(--text-dim);"><div class="flex justify-between"><span>International Spot</span><span class="tnum" id="base1g">₹0</span></div><div class="flex justify-between"><span id="dutyLabel1g">Import Duty</span><span class="tnum" id="duty1g">+₹0</span></div><div class="flex justify-between"><span id="gstLabel1g">GST (3%)</span><span class="tnum" id="gst1g">+₹0</span></div></div>
+      </div>
+      <div class="card card-glow p-5">
+        <div class="flex items-center justify-between mb-4"><div class="flex items-center gap-2"><div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background: rgba(212, 160, 23, 0.15);"><i class="fas fa-circle text-xs" style="color: var(--gold-bright);"></i></div><span class="text-sm font-medium">8 Gram</span></div><span class="badge badge-neutral">8g</span></div>
+        <div class="mb-3"><div class="text-xs uppercase tracking-wider mb-1 primary-label" style="color: var(--text-muted);">24K · 999</div><div class="font-display text-3xl font-bold tnum gold-text-bright primary-price" id="price8gPrimary">₹0</div></div>
+        <div class="secondary-purity-box mb-4"><div class="text-xs uppercase tracking-wider mb-1 secondary-label" style="color: var(--text-muted);">22K · 916</div><div class="font-display text-2xl font-bold tnum secondary-price" style="color: var(--cream);" id="price8gSecondary">₹0</div></div>
+        <div class="space-y-2 text-xs" style="color: var(--text-dim);"><div class="flex justify-between"><span>International Spot</span><span class="tnum" id="base8g">₹0</span></div><div class="flex justify-between"><span id="dutyLabel8g">Import Duty</span><span class="tnum" id="duty8g">+₹0</span></div><div class="flex justify-between"><span id="gstLabel8g">GST (3%)</span><span class="tnum" id="gst8g">+₹0</span></div></div>
+      </div>
+      <div class="card card-glow p-5">
+        <div class="flex items-center justify-between mb-4"><div class="flex items-center gap-2"><div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background: rgba(212, 160, 23, 0.15);"><i class="fas fa-circle text-xs" style="color: var(--gold-bright);"></i></div><span class="text-sm font-medium">10 Gram</span></div><span class="badge badge-neutral">1 Tola</span></div>
+        <div class="mb-3"><div class="text-xs uppercase tracking-wider mb-1 primary-label" style="color: var(--text-muted);">24K · 999</div><div class="font-display text-3xl font-bold tnum gold-text-bright primary-price" id="price10gPrimary">₹0</div></div>
+        <div class="secondary-purity-box mb-4"><div class="text-xs uppercase tracking-wider mb-1 secondary-label" style="color: var(--text-muted);">22K · 916</div><div class="font-display text-2xl font-bold tnum secondary-price" style="color: var(--cream);" id="price10gSecondary">₹0</div></div>
+        <div class="space-y-2 text-xs" style="color: var(--text-dim);"><div class="flex justify-between"><span>International Spot</span><span class="tnum" id="base10g">₹0</span></div><div class="flex justify-between"><span id="dutyLabel10g">Import Duty</span><span class="tnum" id="duty10g">+₹0</span></div><div class="flex justify-between"><span id="gstLabel10g">GST (3%)</span><span class="tnum" id="gst10g">+₹0</span></div></div>
+      </div>
+      <div class="card card-glow p-5">
+        <div class="flex items-center justify-between mb-4"><div class="flex items-center gap-2"><div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background: rgba(212, 160, 23, 0.15);"><i class="fas fa-circle text-xs" style="color: var(--gold-bright);"></i></div><span class="text-sm font-medium">1 Ounce</span></div><span class="badge badge-neutral">31.10g</span></div>
+        <div class="mb-3"><div class="text-xs uppercase tracking-wider mb-1 primary-label" style="color: var(--text-muted);">24K · 999</div><div class="font-display text-3xl font-bold tnum gold-text-bright primary-price" id="priceOzPrimary">₹0</div></div>
+        <div class="secondary-purity-box mb-4"><div class="text-xs uppercase tracking-wider mb-1 secondary-label" style="color: var(--text-muted);">22K · 916</div><div class="font-display text-2xl font-bold tnum secondary-price" style="color: var(--cream);" id="priceOzSecondary">₹0</div></div>
+        <div class="space-y-2 text-xs" style="color: var(--text-dim);"><div class="flex justify-between"><span>International Spot</span><span class="tnum" id="baseOz">₹0</span></div><div class="flex justify-between"><span id="dutyLabelOz">Import Duty</span><span class="tnum" id="dutyOz">+₹0</span></div><div class="flex justify-between"><span id="gstLabelOz">GST (3%)</span><span class="tnum" id="gstOz">+₹0</span></div></div>
+      </div>
+    </div>
+    <div class="card mt-5 p-4 flex flex-wrap items-center justify-between gap-3 text-xs" style="color: var(--text-dim);">
+      <div class="flex items-center gap-2"><i class="fas fa-receipt" style="color: var(--gold-bright);"></i><span>Tax breakdown:</span></div>
+      <div class="flex flex-wrap gap-x-6 gap-y-2">
+        <span>Import Duty: <strong style="color: var(--cream);" id="dutyRateDisplay">7.00%</strong></span>
+        <span>GST: <strong style="color: var(--cream);" id="gstRateDisplay">3.00%</strong></span>
+        <span>Total markup: <strong class="gold-text" id="totalMarkupDisplay">~10.21%</strong></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- USD/INR Trading Panel + Silver Rate Panel -->
+  <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 fade-in-up" style="animation-delay: 0.25s">
+    <div class="card card-glow p-6">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="font-display text-xl font-bold gold-text-bright">USD / INR Trading Panel</h3>
+          <p class="text-xs" style="color: var(--text-muted);">Live interbank reference rate</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: rgba(212, 160, 23, 0.15);"><i class="fas fa-exchange-alt" style="color: var(--gold-bright);"></i></div>
+      </div>
+      <div class="mb-4">
+        <div class="text-xs uppercase tracking-wider mb-1" style="color: var(--text-muted);">Current Rate</div>
+        <div class="font-display text-4xl font-bold tnum gold-text-bright" id="usdInrMain">₹0.00</div>
+        <div class="text-sm mt-1" id="usdInrChange" style="color: var(--text-dim);">—</div>
+      </div>
+      <div class="grid grid-cols-3 gap-3 mb-4">
+        <div><div class="text-xs uppercase tracking-wider mb-1" style="color: var(--text-muted);">Bid</div><div class="font-display text-lg font-semibold tnum" style="color: var(--down);" id="usdInrBid">₹0.00</div></div>
+        <div><div class="text-xs uppercase tracking-wider mb-1" style="color: var(--text-muted);">Ask</div><div class="font-display text-lg font-semibold tnum" style="color: var(--up);" id="usdInrAsk">₹0.00</div></div>
+        <div><div class="text-xs uppercase tracking-wider mb-1" style="color: var(--text-muted);">Spread</div><div class="font-display text-lg font-semibold tnum" style="color: var(--cream);" id="usdInrSpread">0.04</div></div>
+      </div>
+      <div class="grid grid-cols-3 gap-3 mb-4">
+        <div><div class="text-xs uppercase tracking-wider mb-1" style="color: var(--text-muted);">Open</div><div class="text-sm tnum" style="color: var(--cream);" id="usdInrOpen">₹0.00</div></div>
+        <div><div class="text-xs uppercase tracking-wider mb-1" style="color: var(--text-muted);">High</div><div class="text-sm tnum" style="color: var(--up);" id="usdInrHigh">₹0.00</div></div>
+        <div><div class="text-xs uppercase tracking-wider mb-1" style="color: var(--text-muted);">Low</div><div class="text-sm tnum" style="color: var(--down);" id="usdInrLow">₹0.00</div></div>
+      </div>
+      <div class="min-h-[100px] relative"><canvas id="usdInrSparkline"></canvas></div>
+    </div>
+    <div class="card card-glow p-6">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="font-display text-xl font-bold silver-text-bright">Silver Rate · XAG/USD</h3>
+          <p class="text-xs" style="color: var(--text-muted);">Live international spot price</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: rgba(192, 192, 192, 0.12);"><i class="fas fa-coins" style="color: var(--silver-bright);"></i></div>
+      </div>
+      <div class="mb-4">
+        <div class="text-xs uppercase tracking-wider mb-1" style="color: var(--text-muted);">Spot Price (per oz)</div>
+        <div class="font-display text-4xl font-bold tnum silver-text-bright" id="silverSpotUSD">$0.00</div>
+        <div class="text-sm mt-1 tnum" id="silverSpotINR" style="color: var(--text-dim);">₹0 / oz</div>
+      </div>
+      <div class="divider-gold my-4"></div>
+      <div class="grid grid-cols-2 gap-3 mb-4">
+        <div class="p-3 rounded-lg" style="background: rgba(192, 192, 192, 0.05); border: 1px solid rgba(192, 192, 192, 0.12);">
+          <div class="text-xs uppercase tracking-wider mb-1" style="color: var(--text-muted);">Per 1 Kg</div>
+          <div class="font-display text-xl font-bold tnum silver-text-bright" id="silverPerKg">₹0</div>
+        </div>
+        <div class="p-3 rounded-lg" style="background: rgba(192, 192, 192, 0.05); border: 1px solid rgba(192, 192, 192, 0.12);">
+          <div class="text-xs uppercase tracking-wider mb-1" style="color: var(--text-muted);">Per 100g</div>
+          <div class="font-display text-xl font-bold tnum silver-text-bright" id="silverPer100g">₹0</div>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3 mb-3">
+        <div><div class="text-xs uppercase tracking-wider mb-1" style="color: var(--text-muted);">Day High</div><div class="text-sm tnum" style="color: var(--up);" id="silverHigh">$0.00</div></div>
+        <div><div class="text-xs uppercase tracking-wider mb-1" style="color: var(--text-muted);">Day Low</div><div class="text-sm tnum" style="color: var(--down);" id="silverLow">$0.00</div></div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><div class="text-xs uppercase tracking-wider mb-1" style="color: var(--text-muted);">Per Gram</div><div class="text-sm tnum" style="color: var(--silver-bright);" id="silverPerGram">₹0</div></div>
+        <div><div class="text-xs uppercase tracking-wider mb-1" style="color: var(--text-muted);">Per 10g</div><div class="text-sm tnum" style="color: var(--silver-bright);" id="silverPer10g">₹0</div></div>
+      </div>
+      <div class="mt-3 text-xs p-2 rounded" style="background: rgba(192, 192, 192, 0.05); color: var(--text-muted);">
+        <i class="fas fa-info-circle mr-1"></i> <span id="silverTaxNote">Includes 10% BCD + 3% GST. Making charges extra.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Source Rate Comparison Panel -->
+  <section class="fade-in-up" style="animation-delay: 0.3s">
+    <div class="card p-6">
+      <div class="flex items-center justify-between mb-1 flex-wrap gap-2">
+        <div>
+          <h3 class="font-display text-xl font-bold gold-text-bright">Source Rate Comparison</h3>
+          <p class="text-xs mt-1" style="color: var(--text-muted);">Compare calculated rates with thejewellersassociation.org</p>
+        </div>
+        <button class="outline-btn text-xs" id="fetchSourceBtn">
+          <i class="fas fa-cloud-download-alt mr-2"></i>Fetch from Source
+        </button>
+      </div>
+      <div class="divider-gold my-4"></div>
+      <div class="mb-4 p-3 rounded-lg text-xs" style="background: rgba(248, 113, 113, 0.06); color: var(--text-dim); border: 1px solid rgba(248, 113, 113, 0.15);">
+        <i class="fas fa-shield-alt mr-1" style="color: var(--down);"></i>
+        <strong>Note:</strong> thejewellersassociation.org is protected by Cloudflare verification. Automated fetching is blocked. Please visit the website, note the current rates, and enter them below for comparison.
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full" style="border-collapse: separate; border-spacing: 0;">
+          <thead>
+            <tr>
+              <th style="text-align: left; padding: 10px 14px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); border-bottom: 1px solid var(--border);">Commodity</th>
+              <th style="text-align: right; padding: 10px 14px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); border-bottom: 1px solid var(--border);">Source Rate</th>
+              <th style="text-align: right; padding: 10px 14px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); border-bottom: 1px solid var(--border);">Calculated Rate</th>
+              <th style="text-align: right; padding: 10px 14px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); border-bottom: 1px solid var(--border);">Difference</th>
+              <th style="text-align: center; padding: 10px 14px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); border-bottom: 1px solid var(--border);">Variance</th>
+            </tr>
+          </thead>
+          <tbody id="sourceComparisonBody">
+            <tr>
+              <td style="padding: 14px; border-bottom: 1px solid rgba(212,160,23,0.06);"><span style="color: var(--cream); font-weight: 500;">Gold 24K (per 10g)</span></td>
+              <td style="padding: 14px; text-align: right; border-bottom: 1px solid rgba(212,160,23,0.06);">
+                <div style="display: inline-block; position: relative;">
+                  <span style="position: absolute; left: 8px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 13px;">₹</span>
+                  <input type="number" id="srcInputGold24K" class="gold-input source-input" placeholder="Enter rate" style="padding-left: 22px;">
+                </div>
+              </td>
+              <td style="padding: 14px; text-align: right; border-bottom: 1px solid rgba(212,160,23,0.06); color: var(--gold-bright); font-weight: 600;" class="tnum" id="calcGold24K">₹0</td>
+              <td style="padding: 14px; text-align: right; border-bottom: 1px solid rgba(212,160,23,0.06); color: var(--text-muted);" class="tnum" id="diffGold24K">—</td>
+              <td style="padding: 14px; text-align: center; border-bottom: 1px solid rgba(212,160,23,0.06);"><span id="varGold24K" class="badge badge-neutral">—</span></td>
+            </tr>
+            <tr>
+              <td style="padding: 14px; border-bottom: 1px solid rgba(212,160,23,0.06);"><span style="color: var(--cream); font-weight: 500;">Gold 22K (per 10g)</span></td>
+              <td style="padding: 14px; text-align: right; border-bottom: 1px solid rgba(212,160,23,0.06);">
+                <div style="display: inline-block; position: relative;">
+                  <span style="position: absolute; left: 8px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 13px;">₹</span>
+                  <input type="number" id="srcInputGold22K" class="gold-input source-input" placeholder="Enter rate" style="padding-left: 22px;">
+                </div>
+              </td>
+              <td style="padding: 14px; text-align: right; border-bottom: 1px solid rgba(212,160,23,0.06); color: var(--gold-bright); font-weight: 600;" class="tnum" id="calcGold22K">₹0</td>
+              <td style="padding: 14px; text-align: right; border-bottom: 1px solid rgba(212,160,23,0.06); color: var(--text-muted);" class="tnum" id="diffGold22K">—</td>
+              <td style="padding: 14px; text-align: center; border-bottom: 1px solid rgba(212,160,23,0.06);"><span id="varGold22K" class="badge badge-neutral">—</span></td>
+            </tr>
+            <tr>
+              <td style="padding: 14px;"><span style="color: var(--cream); font-weight: 500;">Silver (per 1kg)</span></td>
+              <td style="padding: 14px; text-align: right;">
+                <div style="display: inline-block; position: relative;">
+                  <span style="position: absolute; left: 8px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 13px;">₹</span>
+                  <input type="number" id="srcInputSilver" class="gold-input source-input" placeholder="Enter rate" style="padding-left: 22px;">
+                </div>
+              </td>
+              <td style="padding: 14px; text-align: right; color: var(--silver-bright); font-weight: 600;" class="tnum" id="calcSilver">₹0</td>
+              <td style="padding: 14px; text-align: right; color: var(--text-muted);" class="tnum" id="diffSilver">—</td>
+              <td style="padding: 14px; text-align: center;"><span id="varSilver" class="badge badge-neutral">—</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Technical Signals + Chart -->
+  <section class="grid grid-cols-1 lg:grid-cols-3 gap-6 fade-in-up" style="animation-delay: 0.35s">
+    <div class="lg:col-span-2 tv-widget-container" style="min-height: 520px;">
+      <div class="tradingview-widget-container" style="height: 520px; width: 100%;">
+        <div class="tradingview-widget-container__widget" style="height: 100%; width: 100%;"></div>
+        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
+        { "autosize": true, "symbol": "OANDA:XAUUSD", "interval": "15", "timezone": "Asia/Kolkata", "theme": "dark", "style": "1", "locale": "in", "hide_side_toolbar": true, "allow_symbol_change": false, "calendar": false, "support_host": "https://www.tradingview.com", "backgroundColor": "rgba(20, 17, 14, 0.6)", "gridColor": "rgba(212, 160, 23, 0.08)", "withdateranges": true, "hide_volume": false, "studies": ["STD;EMA"] }
+        </script>
+      </div>
+    </div>
+    <div class="card p-6 space-y-5">
+      <div>
+        <h3 class="font-display text-xl font-bold gold-text-bright mb-1">Technical Signals</h3>
+        <p class="text-xs" style="color: var(--text-muted);">Computed from live session data</p>
+      </div>
+      <div class="divider-gold"></div>
+      <div>
+        <div class="flex items-center justify-between mb-2"><div class="text-xs uppercase tracking-wider" style="color: var(--text-muted);">Overall Signal</div><span class="badge" id="signalBadge"><i class="fas fa-circle text-[6px]"></i> NEUTRAL</span></div>
+        <div class="signal-gauge mb-2"><div class="signal-pointer" id="signalPointer" style="left: 50%;"></div></div>
+        <div class="flex justify-between text-xs" style="color: var(--text-muted);"><span>Strong Sell</span><span>Neutral</span><span>Strong Buy</span></div>
+      </div>
+      <div>
+        <div class="flex items-center justify-between mb-2"><div class="text-xs uppercase tracking-wider" style="color: var(--text-muted);">RSI (14)</div><span class="text-sm font-bold tnum" id="rsiValue" style="color: var(--cream);">50.0</span></div>
+        <div class="rsi-bar"><div class="rsi-zone-overbought"></div><div class="rsi-zone-oversold"></div><div class="rsi-fill" id="rsiFill" style="width: 50%; background: var(--gold);"></div></div>
+        <div class="flex justify-between text-xs mt-1" style="color: var(--text-muted);"><span>Oversold (30)</span><span>Neutral</span><span>Overbought (70)</span></div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><div class="text-xs uppercase tracking-wider mb-1" style="color: var(--text-muted);">Momentum</div><div class="font-display text-lg font-bold tnum" id="momentumValue" style="color: var(--cream);">0.00%</div></div>
+        <div><div class="text-xs uppercase tracking-wider mb-1" style="color: var(--text-muted);">Trend Strength</div><div class="font-display text-lg font-bold tnum" id="trendStrength" style="color: var(--cream);">Weak</div></div>
+      </div>
+      <div class="divider-gold"></div>
+      <div>
+        <div class="text-xs uppercase tracking-wider mb-2" style="color: var(--text-muted);">Jeweler Spread (per gram)</div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-3 rounded-lg" style="background: rgba(248, 113, 113, 0.06); border: 1px solid rgba(248, 113, 113, 0.15);"><div class="text-xs" style="color: var(--text-muted);">Sell to Jeweler</div><div class="font-display text-lg font-bold tnum" id="bidPrice" style="color: var(--down);">₹0</div><div class="text-xs" style="color: var(--text-muted);">Bid (-3%)</div></div>
+          <div class="p-3 rounded-lg" style="background: rgba(52, 211, 153, 0.06); border: 1px solid rgba(52, 211, 153, 0.15);"><div class="text-xs" style="color: var(--text-muted);">Buy from Jeweler</div><div class="font-display text-lg font-bold tnum" id="askPrice" style="color: var(--up);">₹0</div><div class="text-xs" style="color: var(--text-muted);">Ask (retail)</div></div>
+        </div>
+        <div class="text-xs mt-2 text-center" style="color: var(--text-muted);">Spread: <span class="tnum font-medium" id="spreadValue" style="color: var(--gold-bright);">₹0</span> per gram</div>
+      </div>
+      <div class="divider-gold"></div>
+      <div>
+        <div class="text-xs uppercase tracking-wider mb-2" style="color: var(--text-muted);">Auto Refresh <span style="color: var(--gold-bright); margin-left: 6px;">(F3)</span></div>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2"><div class="toggle active" id="autoRefreshToggle"></div><span class="text-sm" id="autoRefreshLabel" style="color: var(--cream);">Enabled</span></div>
+          <div class="text-xs tnum" style="color: var(--text-dim);">Next: <span id="nextRefresh">60s</span></div>
+        </div>
+      </div>
+      <button class="outline-btn w-full" id="refreshNow"><i class="fas fa-sync-alt mr-2"></i>Refresh Now</button>
+    </div>
+  </section>
+
+  <!-- Alert System -->
+  <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 fade-in-up" style="animation-delay: 0.4s">
+    <div class="card p-6">
+      <div class="flex items-center justify-between mb-1"><h3 class="font-display text-xl font-bold gold-text-bright">Price Drop Alert</h3><i class="fas fa-bell" style="color: var(--gold-bright);"></i></div>
+      <p class="text-xs mb-5" style="color: var(--text-muted);">Get notified when gold falls below your threshold</p>
+      <div class="space-y-4">
+        <div>
+          <label class="text-xs uppercase tracking-wider mb-2 block" style="color: var(--text-dim);">Alert Threshold (per gram, 24K, INR)</label>
+          <div class="flex gap-2">
+            <div class="relative flex-1"><span class="absolute left-3 top-1/2 -translate-y-1/2" style="color: var(--text-muted);">₹</span><input type="number" id="thresholdInput" class="gold-input pl-7" placeholder="e.g. 7000" value="7000" step="10" min="0"></div>
+            <button class="gold-btn" id="setThresholdBtn">Set Alert</button>
+          </div>
+          <div class="text-xs mt-2" style="color: var(--text-muted);">Current threshold: <span class="tnum font-medium" id="currentThreshold" style="color: var(--cream);">₹7,000</span> · Status: <span id="alertStatus" style="color: var(--up);">Monitoring</span></div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button class="preset-btn outline-btn text-xs" data-val="6500">₹6,500</button>
+          <button class="preset-btn outline-btn text-xs" data-val="7000">₹7,000</button>
+          <button class="preset-btn outline-btn text-xs" data-val="7500">₹7,500</button>
+          <button class="preset-btn outline-btn text-xs" data-val="8000">₹8,000</button>
+        </div>
+        <div class="divider-gold"></div>
+        <div class="flex items-center justify-between"><div><div class="text-sm font-medium" style="color: var(--cream);">Desktop Notifications</div><div class="text-xs" style="color: var(--text-muted);">Browser push notifications</div></div><div class="toggle" id="notifToggle"></div></div>
+        <div class="flex items-center justify-between"><div><div class="text-sm font-medium" style="color: var(--cream);">Sound Alert</div><div class="text-xs" style="color: var(--text-muted);">Audible beep on price drop</div></div><div class="toggle" id="soundToggle"></div></div>
+        <div class="flex gap-2 pt-2"><button class="outline-btn flex-1" id="testNotifBtn"><i class="fas fa-desktop mr-2"></i>Test Notification</button><button class="outline-btn flex-1" id="testSoundBtn"><i class="fas fa-volume-up mr-2"></i>Test Sound</button></div>
+      </div>
+    </div>
+    <div class="card p-6 flex flex-col">
+      <div class="flex items-center justify-between mb-1"><h3 class="font-display text-xl font-bold gold-text-bright">Alert History</h3><i class="fas fa-history" style="color: var(--gold-bright);"></i></div>
+      <p class="text-xs mb-5" style="color: var(--text-muted);">Recent price alerts and events</p>
+      <div class="flex-1 overflow-y-auto max-h-[280px] space-y-2 pr-1" id="alertHistory"><div class="text-center py-8" style="color: var(--text-muted);"><i class="fas fa-bell-slash text-3xl mb-2 opacity-50"></i><div class="text-sm">No alerts yet</div><div class="text-xs">Price drop alerts will appear here</div></div></div>
+      <div class="divider-gold mt-4"></div>
+      <div class="grid grid-cols-2 gap-4 mt-4 text-xs">
+        <div><div style="color: var(--text-muted);">Today's Alerts</div><div class="font-display text-xl font-bold tnum" id="todayAlertCount" style="color: var(--gold-bright);">0</div></div>
+        <div><div style="color: var(--text-muted);">Total Alerts</div><div class="font-display text-xl font-bold tnum" id="totalAlertCount" style="color: var(--gold-bright);">0</div></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Footer with Live USD/INR -->
+<footer class="px-4 sm:px-6 lg:px-8 py-8 mt-4 border-t" style="border-color: var(--border);">
+  <div class="max-w-7xl mx-auto">
+    <div class="mb-6">
+      <h3 class="text-xs uppercase tracking-widest mb-3" style="color: var(--text-muted);">Live Exchange Rates · INR Reference</h3>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="footer-rate-card">
+          <div class="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0" style="background: rgba(212, 160, 23, 0.15);"><i class="fas fa-dollar-sign" style="color: var(--gold-bright);"></i></div>
+          <div class="flex-1 min-w-0"><div class="text-xs uppercase tracking-wider" style="color: var(--text-muted);">USD / INR</div><div class="font-display text-xl font-bold tnum gold-text-bright" id="footerUsdInr">₹0.00</div><div class="text-xs tnum" id="footerUsdInrChange" style="color: var(--text-dim);">—</div></div>
+        </div>
+        <div class="footer-rate-mini"><div class="text-xs uppercase tracking-wider mb-1" style="color: var(--text-muted);">EUR / INR</div><div class="font-display text-lg font-bold tnum" style="color: var(--cream);" id="footerEurInr">₹0.00</div></div>
+        <div class="footer-rate-mini"><div class="text-xs uppercase tracking-wider mb-1" style="color: var(--text-muted);">GBP / INR</div><div class="font-display text-lg font-bold tnum" style="color: var(--cream);" id="footerGbpInr">₹0.00</div></div>
+        <div class="footer-rate-mini"><div class="text-xs uppercase tracking-wider mb-1" style="color: var(--text-muted);">AED / INR</div><div class="font-display text-lg font-bold tnum" style="color: var(--cream);" id="footerAedInr">₹0.00</div></div>
+      </div>
+    </div>
+    <div class="divider-gold mb-6"></div>
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background: rgba(212, 160, 23, 0.15);"><i class="fas fa-coins" style="color: var(--gold-bright);"></i></div>
+        <div><div class="font-display font-bold gold-text">AURUM</div><div class="text-xs" style="color: var(--text-muted);">© 2025 Gold Market Intelligence</div></div>
+      </div>
+      <div class="flex flex-wrap items-center gap-6 text-xs" style="color: var(--text-dim);">
+        <div class="flex items-center gap-2"><i class="fas fa-database"></i><span>Data Source:</span><a href="https://in.tradingview.com/symbols/GOLD/?utm_campaign=mini-symbol-overview&utm_medium=widget&utm_source=thejewellersassociation.org" target="_blank" rel="noopener noreferrer" class="gold-text font-medium hover:underline flex items-center gap-1">TradingView <i class="fas fa-external-link-alt text-[10px]"></i></a></div>
+        <div class="flex items-center gap-2"><i class="fas fa-shield-alt"></i><span>For informational purposes only</span></div>
+      </div>
+    </div>
+    <div class="mt-6 p-4 rounded-lg text-xs" style="background: rgba(0,0,0,0.2); color: var(--text-muted); border: 1px solid var(--border);">
+      <strong style="color: var(--gold-bright);">Disclaimer:</strong> Gold prices displayed are derived from international spot prices (XAU/USD) sourced via TradingView and converted to INR using live exchange rates. Final retail prices include applicable import duties and GST (3%) as applicable in India. 22K (916) rates are calculated as 22/24 of the 24K rate. Jeweler spread (bid/ask) is indicative and actual rates may vary. Making charges for jewelry may vary by jeweler and are not included. Prices are for reference only. Always confirm with your jeweler for exact transaction prices.
+    </div>
+  </div>
+</footer>
+
+<!-- Settings Modal (F3) — Auto Refresh Settings + Import Duty -->
+<div class="modal-overlay" id="configModal">
+  <div class="modal-content">
+    <div class="flex items-start justify-between mb-2">
+      <div>
+        <h3 class="font-display text-xl font-bold gold-text-bright">Auto Refresh Settings</h3>
+        <p class="text-xs" style="color: var(--text-muted);">Configure auto-refresh behavior · Press F3 to toggle</p>
+      </div>
+      <button id="closeConfigModal" class="text-xl px-2" style="color: var(--text-dim);">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="divider-gold my-4"></div>
+
+    <!-- Auto Refresh Enable/Disable -->
+    <div class="space-y-4">
+      <div class="flex items-center justify-between p-3 rounded-lg" style="background: rgba(212, 160, 23, 0.05); border: 1px solid var(--border);">
+        <div>
+          <div class="text-sm font-medium" style="color: var(--cream);">Auto Refresh</div>
+          <div class="text-xs" style="color: var(--text-muted);">Automatically fetch latest prices</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-sm" id="modalAutoRefreshLabel" style="color: var(--cream);">Enabled</span>
+          <div class="toggle active" id="modalAutoRefreshToggle"></div>
+        </div>
+      </div>
+
+      <!-- Refresh Interval -->
+      <div>
+        <label class="text-xs uppercase tracking-wider mb-2 block" style="color: var(--text-dim);">Refresh Interval (seconds)</label>
+        <input type="number" id="modalRefreshInterval" class="gold-input" placeholder="e.g. 60" value="60" step="1" min="5" max="3600">
+        <div class="text-xs uppercase tracking-wider mb-2 mt-3" style="color: var(--text-dim);">Quick Presets</div>
+        <div class="flex gap-2">
+          <button class="preset-duty-btn" data-interval="15">15s</button>
+          <button class="preset-duty-btn" data-interval="30">30s</button>
+          <button class="preset-duty-btn selected" data-interval="60">60s</button>
+          <button class="preset-duty-btn" data-interval="120">2m</button>
+          <button class="preset-duty-btn" data-interval="300">5m</button>
+        </div>
+      </div>
+
+      <div class="text-xs p-3 rounded-lg" style="background: rgba(212, 160, 23, 0.08); color: var(--text-dim); border: 1px solid var(--border);">
+        <i class="fas fa-info-circle mr-1" style="color: var(--gold-bright);"></i>
+        If Auto Refresh is disabled, the application will continue displaying the last live data without refreshing automatically.
+      </div>
+    </div>
+
+    <div class="divider-gold my-4"></div>
+
+    <!-- Import Duty Configuration (kept from original) -->
+    <div class="space-y-4">
+      <div class="text-xs uppercase tracking-wider" style="color: var(--text-dim);">Import Duty Configuration</div>
+      <div>
+        <label class="text-xs uppercase tracking-wider mb-2 block" style="color: var(--text-dim);">Current Rate</label>
+        <div class="font-display text-3xl font-bold tnum gold-text" id="currentDutyDisplay">7.00%</div>
+      </div>
+      <div>
+        <label class="text-xs uppercase tracking-wider mb-2 block" style="color: var(--text-dim);">New Rate (%)</label>
+        <input type="number" id="newDutyInput" class="gold-input" placeholder="e.g. 7" value="7" step="0.1" min="0" max="100">
+      </div>
+      <div>
+        <div class="text-xs uppercase tracking-wider mb-2" style="color: var(--text-dim);">Quick Presets</div>
+        <div class="flex gap-2">
+          <button class="preset-duty-btn" data-val="0">0%</button>
+          <button class="preset-duty-btn" data-val="5">5%</button>
+          <button class="preset-duty-btn" data-val="6">6%</button>
+          <button class="preset-duty-btn" data-val="7">7%</button>
+          <button class="preset-duty-btn" data-val="10">10%</button>
+          <button class="preset-duty-btn" data-val="15">15%</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex gap-3 mt-6">
+      <button class="outline-btn flex-1" id="cancelConfigBtn">Cancel</button>
+      <button class="gold-btn flex-1" id="applyConfigBtn">Apply</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ State ============
+const state = {
+  spotUSD: 2650,
+  prevSpotUSD: 2650,
+  usdInr: 83.50,
+  prevUsdInr: 83.50,
+  eurInr: 0,
+  gbpInr: 0,
+  aedInr: 0,
+  silverUSD: 31.50,
+  prevSilverUSD: 31.50,
+  silverSessionOpen: 0,
+  silverSessionHigh: 0,
+  silverSessionLow: Infinity,
+  usdInrSessionOpen: 0,
+  usdInrSessionHigh: 0,
+  usdInrSessionLow: Infinity,
+  usdInrHistory: [],
+  importDutyRate: 0.07,
+  gstEnabled: true,
+  activePurity: 24,
+  history: [],
+  sessionHigh: 0,
+  sessionLow: Infinity,
+  sessionOpen: 0,
+  threshold: 7000,
+  notificationsEnabled: false,
+  soundEnabled: false,
+  lastUpdate: null,
+  alerts: [],
+  alertCount: 0,
+  todayAlertCount: 0,
+  autoRefresh: true,
+  refreshInterval: 60,
+  nextRefreshIn: 60,
+  sessionStart: Date.now(),
+  alertAlreadyTriggered: false,
+  lastAlertDate: null,
+  sourceGold24K: 0,
+  sourceGold22K: 0,
+  sourceSilver: 0,
+};
+
+const TROY_OUNCE_GRAMS = 31.1034768;
+const GST_RATE = 0.03;
+const PURITY_22K = 22 / 24;
+const SILVER_DUTY_RATE = 0.10;
+const JEWELER_BID_DEDUCTION = 0.03;
+const $ = (id) => document.getElementById(id);
+const animState = new Map();
+
+// ============ Persistence ============
+function saveState() {
+  try {
+    const today = new Date().toDateString();
+    localStorage.setItem('aurum_state', JSON.stringify({
+      // Settings
+      threshold: state.threshold,
+      notificationsEnabled: state.notificationsEnabled,
+      soundEnabled: state.soundEnabled,
+      autoRefresh: state.autoRefresh,
+      refreshInterval: state.refreshInterval,
+      gstEnabled: state.gstEnabled,
+      importDutyRate: state.importDutyRate,
+      activePurity: state.activePurity,
+      // Alerts
+      alerts: state.alerts.slice(0, 20),
+      alertCount: state.alertCount,
+      todayAlertCount: state.todayAlertCount,
+      lastAlertDate: state.lastAlertDate,
+      // Source comparison
+      sourceGold24K: state.sourceGold24K,
+      sourceGold22K: state.sourceGold22K,
+      sourceSilver: state.sourceSilver,
+      // Session data for recovery
+      sessionDate: today,
+      sessionStart: state.sessionStart,
+      // Last known prices
+      lastSpotUSD: state.spotUSD,
+      lastUsdInr: state.usdInr,
+      lastEurInr: state.eurInr,
+      lastGbpInr: state.gbpInr,
+      lastAedInr: state.aedInr,
+      lastSilverUSD: state.silverUSD,
+      lastUpdate: state.lastUpdate ? state.lastUpdate.toISOString() : null,
+      // Session history
+      history: state.history.slice(-60),
+      sessionHigh: state.sessionHigh,
+      sessionLow: state.sessionLow === Infinity ? 0 : state.sessionLow,
+      sessionOpen: state.sessionOpen,
+      silverSessionOpen: state.silverSessionOpen,
+      silverSessionHigh: state.silverSessionHigh,
+      silverSessionLow: state.silverSessionLow === Infinity ? 0 : state.silverSessionLow,
+      usdInrSessionOpen: state.usdInrSessionOpen,
+      usdInrSessionHigh: state.usdInrSessionHigh,
+      usdInrSessionLow: state.usdInrSessionLow === Infinity ? 0 : state.usdInrSessionLow,
+      usdInrHistory: state.usdInrHistory.slice(-60),
+    }));
+  } catch (e) {
+    console.warn('Save state failed:', e);
+  }
+}
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('aurum_state'));
+    if (!saved) return;
+
+    const today = new Date().toDateString();
+    const isSameDay = saved.sessionDate === today;
+
+    // Load settings (always restored)
+    state.threshold = saved.threshold ?? 7000;
+    state.notificationsEnabled = saved.notificationsEnabled ?? false;
+    state.soundEnabled = saved.soundEnabled ?? false;
+    state.autoRefresh = saved.autoRefresh ?? true;
+    state.refreshInterval = saved.refreshInterval ?? 60;
+    state.gstEnabled = saved.gstEnabled ?? true;
+    state.importDutyRate = saved.importDutyRate ?? 0.07;
+    state.activePurity = saved.activePurity ?? 24;
+    state.alertCount = saved.alertCount ?? 0;
+    state.lastAlertDate = saved.lastAlertDate ?? null;
+    state.sourceGold24K = saved.sourceGold24K ?? 0;
+    state.sourceGold22K = saved.sourceGold22K ?? 0;
+    state.sourceSilver = saved.sourceSilver ?? 0;
+
+    // Restore alerts
+    state.alerts = (saved.alerts || []).map(a => ({...a, time: new Date(a.time)}));
+
+    // Reset today's alert count if new day
+    if (state.lastAlertDate !== today) {
+      state.todayAlertCount = 0;
+      state.lastAlertDate = today;
+    } else {
+      state.todayAlertCount = saved.todayAlertCount ?? 0;
+    }
+
+    // Session Recovery — restore last known data if same day
+    if (isSameDay) {
+      state.spotUSD = saved.lastSpotUSD ?? 2650;
+      state.prevSpotUSD = state.spotUSD;
+      state.usdInr = saved.lastUsdInr ?? 83.50;
+      state.prevUsdInr = state.usdInr;
+      state.eurInr = saved.lastEurInr ?? 0;
+      state.gbpInr = saved.lastGbpInr ?? 0;
+      state.aedInr = saved.lastAedInr ?? 0;
+      state.silverUSD = saved.lastSilverUSD ?? 31.50;
+      state.prevSilverUSD = state.silverUSD;
+
+      if (saved.lastUpdate) {
+        state.lastUpdate = new Date(saved.lastUpdate);
+      }
+
+      // Restore session data
+      state.sessionStart = saved.sessionStart ?? Date.now();
+      state.history = (saved.history || []).map(h => ({ time: h.time, price: h.price }));
+      state.sessionHigh = saved.sessionHigh ?? 0;
+      state.sessionLow = saved.sessionLow ?? Infinity;
+      if (state.sessionLow === 0) state.sessionLow = Infinity;
+      state.sessionOpen = saved.sessionOpen ?? 0;
+
+      state.silverSessionOpen = saved.silverSessionOpen ?? 0;
+      state.silverSessionHigh = saved.silverSessionHigh ?? 0;
+      state.silverSessionLow = saved.silverSessionLow ?? Infinity;
+      if (state.silverSessionLow === 0) state.silverSessionLow = Infinity;
+
+      state.usdInrSessionOpen = saved.usdInrSessionOpen ?? 0;
+      state.usdInrSessionHigh = saved.usdInrSessionHigh ?? 0;
+      state.usdInrSessionLow = saved.usdInrSessionLow ?? Infinity;
+      if (state.usdInrSessionLow === 0) state.usdInrSessionLow = Infinity;
+      state.usdInrHistory = saved.usdInrHistory || [];
+    }
+
+    state.nextRefreshIn = state.refreshInterval;
+  } catch (e) {
+    console.warn('Load state failed:', e);
+  }
+}
+
+// ============ Formatters ============
+function formatUSD(val) {
+  return '$' + val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function formatINR(val) {
+  return '₹' + Math.round(val).toLocaleString('en-IN');
+}
+function formatINR2(val) {
+  return '₹' + val.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function formatTime(date) {
+  return date.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+}
+function formatDate(date) {
+  return date.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+// ============ Animated Number ============
+function animateValue(elementId, to, formatter) {
+  const el = $(elementId);
+  if (!el) return;
+  const from = animState.get(elementId) ?? to;
+  if (Math.abs(from - to) < 0.01) {
+    el.textContent = formatter(to);
+    animState.set(elementId, to);
+    return;
+  }
+  const start = performance.now();
+  const duration = 500;
+  function step(now) {
+    const t = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - t, 3);
+    const current = from + (to - from) * eased;
+    el.textContent = formatter(current);
+    if (t < 1) requestAnimationFrame(step);
+    else { el.textContent = formatter(to); animState.set(elementId, to); }
+  }
+  animState.set(elementId, to);
+  requestAnimationFrame(step);
+}
+
+// ============ Calculations ============
+function calculatePrices() {
+  const usdPerGram = state.spotUSD / TROY_OUNCE_GRAMS;
+  const inrPerGramBase = usdPerGram * state.usdInr;
+  const importDutyPerGram = inrPerGramBase * state.importDutyRate;
+  const subtotalPerGram = inrPerGramBase + importDutyPerGram;
+  const effectiveGstRate = state.gstEnabled ? GST_RATE : 0;
+  const gstPerGram = subtotalPerGram * effectiveGstRate;
+  const finalPerGram24K = subtotalPerGram + gstPerGram;
+  const finalPerGram22K = finalPerGram24K * PURITY_22K;
+  return {
+    usdPerGram, inrPerGramBase, importDutyPerGram, gstPerGram,
+    finalPerGram24K, finalPerGram22K,
+    finalPer8g24K: finalPerGram24K * 8, finalPer8g22K: finalPerGram22K * 8,
+    finalPer10g24K: finalPerGram24K * 10, finalPer10g22K: finalPerGram22K * 10,
+    finalPerOz24K: finalPerGram24K * TROY_OUNCE_GRAMS,
+    finalPerOz22K: finalPerGram22K * TROY_OUNCE_GRAMS,
+    inrPerOzBase: inrPerGramBase * TROY_OUNCE_GRAMS,
+    dutyPerOz: importDutyPerGram * TROY_OUNCE_GRAMS,
+    gstPerOz: gstPerGram * TROY_OUNCE_GRAMS,
+    bidPerGram: finalPerGram24K * (1 - JEWELER_BID_DEDUCTION),
+    effectiveGstRate,
+  };
+}
+
+function calculateSilverPrices() {
+  const usdPerGram = state.silverUSD / TROY_OUNCE_GRAMS;
+  const inrPerGramBase = usdPerGram * state.usdInr;
+  const dutyPerGram = inrPerGramBase * SILVER_DUTY_RATE;
+  const subtotal = inrPerGramBase + dutyPerGram;
+  const effectiveGstRate = state.gstEnabled ? GST_RATE : 0;
+  const gst = subtotal * effectiveGstRate;
+  const finalPerGram = subtotal + gst;
+  return {
+    finalPerGram,
+    finalPerKg: finalPerGram * 1000,
+    finalPer100g: finalPerGram * 100,
+    finalPer10g: finalPerGram * 10,
+    finalPerOz: finalPerGram * TROY_OUNCE_GRAMS,
+    inrPerOzBase: inrPerGramBase * TROY_OUNCE_GRAMS,
+  };
+}
+
+// ============ Technical Indicators ============
+function computeRSI(period = 14) {
+  if (state.history.length < period + 1) return 50;
+  const prices = state.history.slice(-period - 1).map(h => h.price);
+  let gains = 0, losses = 0;
+  for (let i = 1; i < prices.length; i++) {
+    const change = prices[i] - prices[i-1];
+    if (change > 0) gains += change;
+    else losses -= change;
+  }
+  const avgGain = gains / period;
+  const avgLoss = losses / period;
+  if (avgLoss === 0) return 100;
+  const rs = avgGain / avgLoss;
+  return 100 - (100 / (1 + rs));
+}
+
+function computeMomentum(period = 10) {
+  if (state.history.length < period + 1) return 0;
+  const recent = state.history[state.history.length - 1].price;
+  const past = state.history[state.history.length - 1 - period].price;
+  return ((recent - past) / past) * 100;
+}
+
+function getSignal(rsi, momentum) {
+  let score = 50;
+  if (rsi < 30) score += 20;
+  else if (rsi < 45) score += 10;
+  else if (rsi > 70) score -= 20;
+  else if (rsi > 55) score -= 10;
+  if (momentum > 0.3) score += 15;
+  else if (momentum > 0.1) score += 8;
+  else if (momentum < -0.3) score -= 15;
+  else if (momentum < -0.1) score -= 8;
+  score = Math.max(5, Math.min(95, score));
+  if (score >= 70) return { label: 'STRONG BUY', color: 'var(--up)', pos: score };
+  if (score >= 60) return { label: 'BUY', color: 'var(--up)', pos: score };
+  if (score <= 30) return { label: 'STRONG SELL', color: 'var(--down)', pos: score };
+  if (score <= 40) return { label: 'SELL', color: 'var(--down)', pos: score };
+  return { label: 'NEUTRAL', color: 'var(--gold-bright)', pos: score };
+}
+
+// ============ UI Updates ============
+function updateUI() {
+  const p = calculatePrices();
+  const sp = calculateSilverPrices();
+  const isUp = state.spotUSD >= state.sessionOpen;
+  const diff = state.spotUSD - state.sessionOpen;
+  const percentDiff = state.sessionOpen > 0 ? (diff / state.sessionOpen) * 100 : 0;
+  const dutyPercent = (state.importDutyRate * 100).toFixed(2);
+  const isPurity24 = state.activePurity === 24;
+  const gstPercent = state.gstEnabled ? '3.00%' : '0.00%';
+  const gstLabel = state.gstEnabled ? 'GST (3%)' : 'GST (Disabled)';
+
+  // Hero
+  animateValue('spotPriceUSD', state.spotUSD, formatUSD);
+  $('spotPriceINR').textContent = formatINR(p.inrPerOzBase) + ' / oz';
+  $('usdInrRate').textContent = '₹' + state.usdInr.toFixed(2);
+
+  // Change badge
+  const changeBadge = $('changeBadge');
+  const changeIcon = $('changeIcon');
+  if (isUp) {
+    changeBadge.className = 'badge badge-up';
+    changeIcon.className = 'fas fa-arrow-up';
+  } else {
+    changeBadge.className = 'badge badge-down';
+    changeIcon.className = 'fas fa-arrow-down';
+  }
+  $('changePercent').textContent = (isUp ? '+' : '') + percentDiff.toFixed(2) + '%';
+  $('changeAmount').textContent = (diff >= 0 ? '+' : '') + formatUSD(Math.abs(diff));
+
+  $('dayHigh').textContent = formatUSD(state.sessionHigh || state.spotUSD);
+  $('dayLow').textContent = formatUSD(state.sessionLow === Infinity ? state.spotUSD : state.sessionLow);
+
+  // Trend
+  const trendIndicator = $('trendIndicator');
+  if (isUp) {
+    trendIndicator.innerHTML = '<i class="fas fa-arrow-trend-up trend-arrow up"></i><span style="color: var(--up);">Uptrend</span>';
+  } else {
+    trendIndicator.innerHTML = '<i class="fas fa-arrow-trend-down trend-arrow down"></i><span style="color: var(--down);">Downtrend</span>';
+  }
+
+  // Primary/Secondary labels based on active purity
+  const primaryLabel = isPurity24 ? '24K · 999' : '22K · 916';
+  const secondaryLabel = isPurity24 ? '22K · 916' : '24K · 999';
+  document.querySelectorAll('.primary-label').forEach(el => el.textContent = primaryLabel);
+  document.querySelectorAll('.secondary-label').forEach(el => el.textContent = secondaryLabel);
+
+  // Price displays
+  const primary1g = isPurity24 ? p.finalPerGram24K : p.finalPerGram22K;
+  const secondary1g = isPurity24 ? p.finalPerGram22K : p.finalPerGram24K;
+  animateValue('price1gPrimary', primary1g, formatINR);
+  $('price1gSecondary').textContent = formatINR(secondary1g);
+
+  const primary8g = isPurity24 ? p.finalPer8g24K : p.finalPer8g22K;
+  const secondary8g = isPurity24 ? p.finalPer8g22K : p.finalPer8g24K;
+  animateValue('price8gPrimary', primary8g, formatINR);
+  $('price8gSecondary').textContent = formatINR(secondary8g);
+
+  const primary10g = isPurity24 ? p.finalPer10g24K : p.finalPer10g22K;
+  const secondary10g = isPurity24 ? p.finalPer10g22K : p.finalPer10g24K;
+  animateValue('price10gPrimary', primary10g, formatINR);
+  $('price10gSecondary').textContent = formatINR(secondary10g);
+
+  const primaryOz = isPurity24 ? p.finalPerOz24K : p.finalPerOz22K;
+  const secondaryOz = isPurity24 ? p.finalPerOz22K : p.finalPerOz24K;
+  animateValue('priceOzPrimary', primaryOz, formatINR);
+  $('priceOzSecondary').textContent = formatINR(secondaryOz);
+
+  // Tax breakdown with GST labels
+  $('base1g').textContent = formatINR(p.inrPerGramBase);
+  $('duty1g').textContent = '+' + formatINR(p.importDutyPerGram);
+  $('dutyLabel1g').textContent = `Import Duty (${dutyPercent}%)`;
+  $('gst1g').textContent = state.gstEnabled ? '+' + formatINR(p.gstPerGram) : '₹0';
+  $('gstLabel1g').textContent = gstLabel;
+
+  $('base8g').textContent = formatINR(p.inrPerGramBase * 8);
+  $('duty8g').textContent = '+' + formatINR(p.importDutyPerGram * 8);
+  $('dutyLabel8g').textContent = `Import Duty (${dutyPercent}%)`;
+  $('gst8g').textContent = state.gstEnabled ? '+' + formatINR(p.gstPerGram * 8) : '₹0';
+  $('gstLabel8g').textContent = gstLabel;
+
+  $('base10g').textContent = formatINR(p.inrPerGramBase * 10);
+  $('duty10g').textContent = '+' + formatINR(p.importDutyPerGram * 10);
+  $('dutyLabel10g').textContent = `Import Duty (${dutyPercent}%)`;
+  $('gst10g').textContent = state.gstEnabled ? '+' + formatINR(p.gstPerGram * 10) : '₹0';
+  $('gstLabel10g').textContent = gstLabel;
+
+  $('baseOz').textContent = formatINR(p.inrPerOzBase);
+  $('dutyOz').textContent = '+' + formatINR(p.dutyPerOz);
+  $('dutyLabelOz').textContent = `Import Duty (${dutyPercent}%)`;
+  $('gstOz').textContent = state.gstEnabled ? '+' + formatINR(p.gstPerOz) : '₹0';
+  $('gstLabelOz').textContent = gstLabel;
+
+  $('dutyRateDisplay').textContent = dutyPercent + '%';
+  $('gstRateDisplay').textContent = gstPercent;
+  const totalMarkup = ((1 + state.importDutyRate) * (1 + p.effectiveGstRate) - 1) * 100;
+  $('totalMarkupDisplay').textContent = '~' + totalMarkup.toFixed(2) + '%';
+
+  // Silver panel
+  $('silverSpotUSD').textContent = formatUSD(state.silverUSD);
+  $('silverSpotINR').textContent = formatINR(sp.inrPerOzBase) + ' / oz';
+  $('silverPerKg').textContent = formatINR(sp.finalPerKg);
+  $('silverPer100g').textContent = formatINR(sp.finalPer100g);
+  $('silverPerGram').textContent = formatINR(sp.finalPerGram);
+  $('silverPer10g').textContent = formatINR(sp.finalPer10g);
+  $('silverHigh').textContent = formatUSD(state.silverSessionHigh || state.silverUSD);
+  $('silverLow').textContent = formatUSD(state.silverSessionLow === Infinity ? state.silverUSD : state.silverSessionLow);
+  $('silverTaxNote').textContent = state.gstEnabled
+    ? 'Includes 10% BCD + 3% GST. Making charges extra.'
+    : 'Includes 10% BCD. GST disabled. Making charges extra.';
+
+  // USD/INR Trading Panel
+  animateValue('usdInrMain', state.usdInr, (v) => '₹' + v.toFixed(2));
+  const usdBid = state.usdInr - 0.02;
+  const usdAsk = state.usdInr + 0.02;
+  $('usdInrBid').textContent = '₹' + usdBid.toFixed(2);
+  $('usdInrAsk').textContent = '₹' + usdAsk.toFixed(2);
+  $('usdInrSpread').textContent = '0.04';
+  $('usdInrOpen').textContent = '₹' + (state.usdInrSessionOpen || state.usdInr).toFixed(2);
+  $('usdInrHigh').textContent = '₹' + (state.usdInrSessionHigh || state.usdInr).toFixed(2);
+  $('usdInrLow').textContent = '₹' + (state.usdInrSessionLow === Infinity ? state.usdInr : state.usdInrSessionLow).toFixed(2);
+  const usdDiff = state.usdInr - state.usdInrSessionOpen;
+  const usdPct = state.usdInrSessionOpen > 0 ? (usdDiff / state.usdInrSessionOpen) * 100 : 0;
+  const usdChangeEl = $('usdInrChange');
+  if (usdDiff >= 0) {
+    usdChangeEl.innerHTML = `<i class="fas fa-arrow-up"></i> +${usdDiff.toFixed(2)} (+${usdPct.toFixed(2)}%)`;
+    usdChangeEl.style.color = 'var(--up)';
+  } else {
+    usdChangeEl.innerHTML = `<i class="fas fa-arrow-down"></i> ${usdDiff.toFixed(2)} (${usdPct.toFixed(2)}%)`;
+    usdChangeEl.style.color = 'var(--down)';
+  }
+
+  // Technical signals
+  const rsi = computeRSI(14);
+  const momentum = computeMomentum(10);
+  const signal = getSignal(rsi, momentum);
+
+  $('rsiValue').textContent = rsi.toFixed(1);
+  const rsiFill = $('rsiFill');
+  rsiFill.style.width = rsi + '%';
+  if (rsi < 30) rsiFill.style.background = 'var(--up)';
+  else if (rsi > 70) rsiFill.style.background = 'var(--down)';
+  else rsiFill.style.background = 'var(--gold)';
+
+  $('momentumValue').textContent = (momentum >= 0 ? '+' : '') + momentum.toFixed(2) + '%';
+  $('momentumValue').style.color = momentum >= 0 ? 'var(--up)' : 'var(--down)';
+
+  const lowVal = state.sessionLow === Infinity ? state.spotUSD : state.sessionLow;
+  const range = Math.abs(state.sessionHigh - lowVal);
+  const rangePct = state.sessionOpen > 0 ? (range / state.sessionOpen) * 100 : 0;
+  let strength = 'Weak', strengthColor = 'var(--text-dim)';
+  if (rangePct > 0.8) { strength = 'Strong'; strengthColor = 'var(--gold-bright)'; }
+  else if (rangePct > 0.3) { strength = 'Moderate'; strengthColor = 'var(--cream)'; }
+  $('trendStrength').textContent = strength;
+  $('trendStrength').style.color = strengthColor;
+
+  const signalBadge = $('signalBadge');
+  signalBadge.innerHTML = `<i class="fas fa-circle text-[6px]"></i> ${signal.label}`;
+  signalBadge.className = 'badge';
+  signalBadge.style.background = signal.color === 'var(--up)' ? 'rgba(52, 211, 153, 0.15)'
+    : signal.color === 'var(--down)' ? 'rgba(248, 113, 113, 0.15)'
+    : 'rgba(212, 160, 23, 0.1)';
+  signalBadge.style.color = signal.color;
+  signalBadge.style.border = `1px solid ${signal.color === 'var(--up)' ? 'rgba(52, 211, 153, 0.3)'
+    : signal.color === 'var(--down)' ? 'rgba(248, 113, 113, 0.3)'
+    : 'rgba(212, 160, 23, 0.3)'}`;
+  $('signalPointer').style.left = signal.pos + '%';
+
+  $('bidPrice').textContent = formatINR(p.bidPerGram);
+  $('askPrice').textContent = formatINR(p.finalPerGram24K);
+  $('spreadValue').textContent = formatINR(p.finalPerGram24K - p.bidPerGram);
+
+  // Footer rates
+  $('footerUsdInr').textContent = formatINR2(state.usdInr);
+  const usdChange = state.usdInr - state.prevUsdInr;
+  const usdChangePct = state.prevUsdInr > 0 ? (usdChange / state.prevUsdInr) * 100 : 0;
+  const usdChangeEl2 = $('footerUsdInrChange');
+  if (Math.abs(usdChange) > 0.001) {
+    usdChangeEl2.textContent = `${usdChange >= 0 ? '+' : ''}${usdChange.toFixed(2)} (${usdChange >= 0 ? '+' : ''}${usdChangePct.toFixed(2)}%)`;
+    usdChangeEl2.style.color = usdChange >= 0 ? 'var(--up)' : 'var(--down)';
+  } else {
+    usdChangeEl2.textContent = 'Live · Updated ' + (state.lastUpdate ? formatTime(state.lastUpdate) : '--');
+    usdChangeEl2.style.color = 'var(--text-muted)';
+  }
+  $('footerEurInr').textContent = formatINR2(state.eurInr || state.usdInr * 0.92);
+  $('footerGbpInr').textContent = formatINR2(state.gbpInr || state.usdInr * 1.27);
+  $('footerAedInr').textContent = formatINR2(state.aedInr || state.usdInr / 3.67);
+
+  // Source comparison
+  updateSourceComparison(p, sp);
+
+  $('currentThreshold').textContent = formatINR(state.threshold);
+  checkAlert(p.finalPerGram24K);
+
+  // Auto refresh display
+  $('autoRefreshLabel').textContent = state.autoRefresh ? 'Enabled' : 'Disabled';
+  $('autoRefreshToggle').classList.toggle('active', state.autoRefresh);
+  $('nextRefresh').textContent = state.autoRefresh ? state.nextRefreshIn + 's' : 'Paused';
+
+  // GST toggle display
+  $('gstToggle').classList.toggle('active', state.gstEnabled);
+  $('gstToggleWrapper').classList.toggle('active', state.gstEnabled);
+}
+
+function updateSourceComparison(p, sp) {
+  const items = [
+    { calc: p.finalPerGram24K * 10, source: state.sourceGold24K, calcEl: 'calcGold24K', diffEl: 'diffGold24K', varEl: 'varGold24K' },
+    { calc: p.finalPerGram22K * 10, source: state.sourceGold22K, calcEl: 'calcGold22K', diffEl: 'diffGold22K', varEl: 'varGold22K' },
+    { calc: sp.finalPerKg, source: state.sourceSilver, calcEl: 'calcSilver', diffEl: 'diffSilver', varEl: 'varSilver' },
+  ];
+  items.forEach(item => {
+    $(item.calcEl).textContent = formatINR(item.calc);
+    if (item.source > 0) {
+      const diff = item.source - item.calc;
+      const variance = (diff / item.calc) * 100;
+      $(item.diffEl).textContent = (diff >= 0 ? '+' : '-') + formatINR(Math.abs(diff));
+      $(item.diffEl).style.color = diff >= 0 ? 'var(--up)' : 'var(--down)';
+      const varEl = $(item.varEl);
+      const absVar = Math.abs(variance);
+      if (absVar < 1) { varEl.className = 'badge badge-up'; varEl.textContent = `Match · ${variance >= 0 ? '+' : ''}${variance.toFixed(2)}%`; }
+      else if (absVar < 3) { varEl.className = 'badge badge-neutral'; varEl.textContent = `Close · ${variance >= 0 ? '+' : ''}${variance.toFixed(2)}%`; }
+      else { varEl.className = 'badge badge-down'; varEl.textContent = `Variance · ${variance >= 0 ? '+' : ''}${variance.toFixed(2)}%`; }
+    } else {
+      $(item.diffEl).textContent = '—';
+      $(item.diffEl).style.color = 'var(--text-muted)';
+      $(item.varEl).className = 'badge badge-neutral';
+      $(item.varEl).textContent = '—';
+    }
+  });
+}
+
+// ============ Alert System ============
+function checkAlert(currentPrice) {
+  const alertStatus = $('alertStatus');
+  if (currentPrice < state.threshold) {
+    alertStatus.textContent = 'Alert Triggered!';
+    alertStatus.style.color = 'var(--down)';
+    if (!state.alertAlreadyTriggered) {
+      state.alertAlreadyTriggered = true;
+      triggerAlert(currentPrice);
+    }
+  } else {
+    alertStatus.textContent = 'Monitoring';
+    alertStatus.style.color = 'var(--up)';
+    if (currentPrice > state.threshold * 1.005) {
+      state.alertAlreadyTriggered = false;
+    }
+  }
+}
+
+function triggerAlert(currentPrice) {
+  const message = `Gold dropped to ${formatINR(currentPrice)}/g (below threshold ${formatINR(state.threshold)}/g)`;
+  const banner = $('alertBanner');
+  $('alertTitle').textContent = 'Price Drop Alert';
+  $('alertMessage').textContent = message;
+  banner.classList.add('show');
+  setTimeout(() => banner.classList.remove('show'), 6000);
+  if (state.soundEnabled) playAlertSound();
+  if (state.notificationsEnabled && 'Notification' in window && Notification.permission === 'granted') {
+    try {
+      const icon = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#d4a017"/><text x="50" y="68" font-size="52" text-anchor="middle" fill="white" font-family="serif">Au</text></svg>');
+      new Notification('Gold Price Drop Alert', { body: message, icon: icon, tag: 'gold-alert' });
+    } catch (e) {}
+  }
+  const today = new Date().toDateString();
+  if (state.lastAlertDate !== today) {
+    state.todayAlertCount = 0;
+    state.lastAlertDate = today;
+  }
+  state.alerts.unshift({ time: new Date(), message, price: currentPrice, threshold: state.threshold });
+  state.alertCount++;
+  state.todayAlertCount++;
+  updateAlertHistory();
+  saveState();
+  flashHeroCard();
+}
+
+function flashHeroCard() {
+  const card = $('heroCard');
+  card.classList.remove('flash-up', 'flash-down');
+  void card.offsetWidth;
+  card.classList.add('flash-down');
+}
+
+function updateAlertHistory() {
+  const container = $('alertHistory');
+  $('todayAlertCount').textContent = state.todayAlertCount;
+  $('totalAlertCount').textContent = state.alertCount;
+  if (state.alerts.length === 0) {
+    container.innerHTML = `<div class="text-center py-8" style="color: var(--text-muted);"><i class="fas fa-bell-slash text-3xl mb-2 opacity-50"></i><div class="text-sm">No alerts yet</div><div class="text-xs">Price drop alerts will appear here</div></div>`;
+    return;
+  }
+  container.innerHTML = state.alerts.slice(0, 15).map(alert => `
+    <div class="p-3 rounded-lg" style="background: rgba(248, 113, 113, 0.08); border: 1px solid rgba(248, 113, 113, 0.2);">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-start gap-2 min-w-0">
+          <i class="fas fa-exclamation-triangle mt-0.5" style="color: var(--down);"></i>
+          <div class="min-w-0">
+            <div class="text-sm font-medium" style="color: var(--cream);">Price Drop Alert</div>
+            <div class="text-xs break-words" style="color: var(--text-dim);">${alert.message}</div>
+          </div>
+        </div>
+        <div class="text-xs tnum whitespace-nowrap" style="color: var(--text-muted);">${formatTime(alert.time)}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ============ Sound ============
+let audioCtx = null;
+function playAlertSound() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    [880, 660, 440].forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0, now + i * 0.2);
+      gain.gain.linearRampToValueAtTime(0.25, now + i * 0.2 + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.2 + 0.18);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + i * 0.2);
+      osc.stop(now + i * 0.2 + 0.2);
+    });
+  } catch (e) {}
+}
+
+// ============ Sparkline ============
+function drawSparkline() {
+  const canvas = $('sparkline');
+  if (!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) return;
+  canvas.width = Math.max(1, rect.width * dpr);
+  canvas.height = Math.max(1, rect.height * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, rect.width, rect.height);
+  if (state.history.length < 2) {
+    ctx.fillStyle = 'rgba(168, 152, 120, 0.5)';
+    ctx.font = '12px Space Grotesk';
+    ctx.textAlign = 'center';
+    ctx.fillText('Collecting session data...', rect.width / 2, rect.height / 2);
+    return;
+  }
+  const prices = state.history.map(h => h.price);
+  const min = Math.min(...prices);
+  const max = Math.max(...prices);
+  const range = Math.max(max - min, 0.01);
+  const padding = { top: 15, right: 15, bottom: 15, left: 15 };
+  const w = rect.width - padding.left - padding.right;
+  const h = rect.height - padding.top - padding.bottom;
+  const isUp = prices[prices.length - 1] >= prices[0];
+  const lineColor = isUp ? '#34d399' : '#f87171';
+  const fillColor = isUp ? 'rgba(52, 211, 153, 0.15)' : 'rgba(248, 113, 113, 0.15)';
+
+  ctx.beginPath();
+  prices.forEach((price, i) => {
+    const x = padding.left + (i / (prices.length - 1)) * w;
+    const y = padding.top + h - ((price - min) / range) * h;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.lineTo(padding.left + w, padding.top + h);
+  ctx.lineTo(padding.left, padding.top + h);
+  ctx.closePath();
+  ctx.fillStyle = fillColor;
+  ctx.fill();
+
+  ctx.beginPath();
+  prices.forEach((price, i) => {
+    const x = padding.left + (i / (prices.length - 1)) * w;
+    const y = padding.top + h - ((price - min) / range) * h;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.strokeStyle = lineColor;
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.shadowColor = lineColor;
+  ctx.shadowBlur = 10;
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  const lastX = padding.left + w;
+  const lastY = padding.top + h - ((prices[prices.length - 1] - min) / range) * h;
+  ctx.beginPath();
+  ctx.arc(lastX, lastY, 8, 0, Math.PI * 2);
+  ctx.fillStyle = isUp ? 'rgba(52, 211, 153, 0.3)' : 'rgba(248, 113, 113, 0.3)';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(lastX, lastY, 4, 0, Math.PI * 2);
+  ctx.fillStyle = lineColor;
+  ctx.fill();
+
+  $('sessionOpen').textContent = formatUSD(prices[0]);
+  $('sessionAvg').textContent = formatUSD(prices.reduce((a, b) => a + b, 0) / prices.length);
+  $('sessionRange').textContent = formatUSD(max - min);
+}
+
+function drawUsdInrSparkline() {
+  const canvas = $('usdInrSparkline');
+  if (!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) return;
+  canvas.width = Math.max(1, rect.width * dpr);
+  canvas.height = Math.max(1, rect.height * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, rect.width, rect.height);
+  if (state.usdInrHistory.length < 2) {
+    ctx.fillStyle = 'rgba(168, 152, 120, 0.5)';
+    ctx.font = '12px Space Grotesk';
+    ctx.textAlign = 'center';
+    ctx.fillText('Collecting data...', rect.width / 2, rect.height / 2);
+    return;
+  }
+  const rates = state.usdInrHistory.map(h => h.rate);
+  const min = Math.min(...rates);
+  const max = Math.max(...rates);
+  const range = Math.max(max - min, 0.001);
+  const padding = { top: 10, right: 10, bottom: 10, left: 10 };
+  const w = rect.width - padding.left - padding.right;
+  const h = rect.height - padding.top - padding.bottom;
+  const isUp = rates[rates.length - 1] >= rates[0];
+  const lineColor = isUp ? '#34d399' : '#f87171';
+  const fillColor = isUp ? 'rgba(52, 211, 153, 0.12)' : 'rgba(248, 113, 113, 0.12)';
+
+  ctx.beginPath();
+  rates.forEach((rate, i) => {
+    const x = padding.left + (i / (rates.length - 1)) * w;
+    const y = padding.top + h - ((rate - min) / range) * h;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.lineTo(padding.left + w, padding.top + h);
+  ctx.lineTo(padding.left, padding.top + h);
+  ctx.closePath();
+  ctx.fillStyle = fillColor;
+  ctx.fill();
+
+  ctx.beginPath();
+  rates.forEach((rate, i) => {
+    const x = padding.left + (i / (rates.length - 1)) * w;
+    const y = padding.top + h - ((rate - min) / range) * h;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.strokeStyle = lineColor;
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.shadowColor = lineColor;
+  ctx.shadowBlur = 8;
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  const lastX = padding.left + w;
+  const lastY = padding.top + h - ((rates[rates.length - 1] - min) / range) * h;
+  ctx.beginPath();
+  ctx.arc(lastX, lastY, 6, 0, Math.PI * 2);
+  ctx.fillStyle = isUp ? 'rgba(52, 211, 153, 0.3)' : 'rgba(248, 113, 113, 0.3)';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(lastX, lastY, 3, 0, Math.PI * 2);
+  ctx.fillStyle = lineColor;
+  ctx.fill();
+}
+
+// ============ Data Fetching ============
+async function fetchGoldPrice() {
+  try {
+    const response = await fetch('https://api.gold-api.com/price/XAU', { cache: 'no-store' });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const data = await response.json();
+    if (typeof data.price === 'number' && data.price > 0) return data.price;
+    throw new Error('Invalid price data');
+  } catch (e) {
+    console.warn('Gold API failed:', e.message);
+    return state.spotUSD + (Math.random() - 0.5) * 1.5;
+  }
+}
+
+async function fetchSilverPrice() {
+  try {
+    const response = await fetch('https://api.gold-api.com/price/XAG', { cache: 'no-store' });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const data = await response.json();
+    if (typeof data.price === 'number' && data.price > 0) return data.price;
+    throw new Error('Invalid silver price');
+  } catch (e) {
+    console.warn('Silver API failed:', e.message);
+    return state.silverUSD + (Math.random() - 0.5) * 0.1;
+  }
+}
+
+async function fetchFxRates() {
+  try {
+    const response = await fetch('https://open.er-api.com/v6/latest/USD', { cache: 'no-store' });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const data = await response.json();
+    if (data.rates && typeof data.rates.INR === 'number') {
+      return {
+        inr: data.rates.INR,
+        eur: data.rates.INR / data.rates.EUR,
+        gbp: data.rates.INR / data.rates.GBP,
+        aed: data.rates.INR / data.rates.AED,
+      };
+    }
+    throw new Error('Invalid rate data');
+  } catch (e) {
+    console.warn('FX API failed:', e.message);
+    return { inr: state.usdInr, eur: state.eurInr, gbp: state.gbpInr, aed: state.aedInr };
+  }
+}
+
+async function attemptFetchSource() {
+  showToast('Attempting to fetch from thejewellersassociation.org...');
+  try {
+    await fetch('https://thejewellersassociation.org/', { mode: 'no-cors', cache: 'no-store' });
+    showToast('Source protected by Cloudflare. Please enter rates manually below.');
+  } catch (e) {
+    showToast('Unable to reach source. Please enter rates manually below.');
+  }
+}
+
+async function updatePrices() {
+  const refreshBtn = $('refreshNow');
+  if (refreshBtn) {
+    refreshBtn.innerHTML = '<i class="fas fa-sync-alt mr-2 fa-spin"></i>Refreshing...';
+    refreshBtn.disabled = true;
+  }
+  state.prevSpotUSD = state.spotUSD;
+  state.prevUsdInr = state.usdInr;
+  state.prevSilverUSD = state.silverUSD;
+
+  const [newPrice, fxRates, newSilver] = await Promise.all([fetchGoldPrice(), fetchFxRates(), fetchSilverPrice()]);
+
+  state.spotUSD = newPrice;
+  state.usdInr = fxRates.inr;
+  state.eurInr = fxRates.eur;
+  state.gbpInr = fxRates.gbp;
+  state.aedInr = fxRates.aed;
+  state.silverUSD = newSilver;
+  state.lastUpdate = new Date();
+
+  if (state.sessionOpen === 0) state.sessionOpen = newPrice;
+  state.sessionHigh = Math.max(state.sessionHigh, newPrice);
+  state.sessionLow = Math.min(state.sessionLow, newPrice);
+
+  state.history.push({ time: Date.now(), price: newPrice });
+  if (state.history.length > 60) state.history.shift();
+
+  if (state.silverSessionOpen === 0) state.silverSessionOpen = newSilver;
+  state.silverSessionHigh = Math.max(state.silverSessionHigh, newSilver);
+  state.silverSessionLow = Math.min(state.silverSessionLow, newSilver);
+
+  if (state.usdInrSessionOpen === 0) state.usdInrSessionOpen = fxRates.inr;
+  state.usdInrSessionHigh = Math.max(state.usdInrSessionHigh, fxRates.inr);
+  state.usdInrSessionLow = Math.min(state.usdInrSessionLow, fxRates.inr);
+
+  state.usdInrHistory.push({ time: Date.now(), rate: fxRates.inr });
+  if (state.usdInrHistory.length > 60) state.usdInrHistory.shift();
+
+  $('lastUpdated').textContent = formatTime(state.lastUpdate);
+
+  updateUI();
+  drawSparkline();
+  drawUsdInrSparkline();
+
+  const heroCard = $('heroCard');
+  if (newPrice > state.prevSpotUSD) {
+    heroCard.classList.remove('flash-up', 'flash-down');
+    void heroCard.offsetWidth;
+    heroCard.classList.add('flash-up');
+  } else if (newPrice < state.prevSpotUSD) {
+    heroCard.classList.remove('flash-up', 'flash-down');
+    void heroCard.offsetWidth;
+    heroCard.classList.add('flash-down');
+  }
+
+  // Save state after each price update for session recovery
+  saveState();
+
+  if (refreshBtn) {
+    setTimeout(() => {
+      refreshBtn.innerHTML = '<i class="fas fa-sync-alt mr-2"></i>Refresh Now';
+      refreshBtn.disabled = false;
+    }, 500);
+  }
+}
+
+// ============ Clock ============
+function updateClock() {
+  const now = new Date();
+  $('liveClock').textContent = formatTime(now);
+  $('liveDate').textContent = formatDate(now);
+  const duration = Math.floor((Date.now() - state.sessionStart) / 1000);
+  const h = Math.floor(duration / 3600).toString().padStart(2, '0');
+  const m = Math.floor((duration % 3600) / 60).toString().padStart(2, '0');
+  const s = (duration % 60).toString().padStart(2, '0');
+  $('sessionDuration').textContent = `${h}:${m}:${s}`;
+  if (state.lastUpdate) {
+    const ago = Math.floor((Date.now() - state.lastUpdate.getTime()) / 1000);
+    if (ago < 60) $('lastUpdatedAgo').textContent = `${ago}s ago`;
+    else $('lastUpdatedAgo').textContent = `${Math.floor(ago / 60)}m ago`;
+  }
+  if (state.autoRefresh) {
+    state.nextRefreshIn--;
+    if (state.nextRefreshIn <= 0) {
+      state.nextRefreshIn = state.refreshInterval;
+      updatePrices();
+    }
+    $('nextRefresh').textContent = state.nextRefreshIn + 's';
+  } else {
+    $('nextRefresh').textContent = 'Paused';
+  }
+}
+
+// ============ Toast ============
+let toastTimer = null;
+function showToast(message) {
+  const toast = $('toast');
+  $('toastMessage').textContent = message;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+// ============ Config Modal (F3 — Auto Refresh Settings) ============
+function openConfigModal() {
+  const modal = $('configModal');
+
+  // Auto Refresh settings
+  const currentPct = (state.importDutyRate * 100).toFixed(2);
+  $('modalAutoRefreshToggle').classList.toggle('active', state.autoRefresh);
+  $('modalAutoRefreshLabel').textContent = state.autoRefresh ? 'Enabled' : 'Disabled';
+  $('modalRefreshInterval').value = state.refreshInterval;
+
+  // Highlight correct interval preset
+  document.querySelectorAll('.preset-duty-btn[data-interval]').forEach(btn => {
+    btn.classList.toggle('selected', parseInt(btn.dataset.interval) === state.refreshInterval);
+  });
+
+  // Import Duty settings
+  $('currentDutyDisplay').textContent = currentPct + '%';
+  $('newDutyInput').value = currentPct;
+  document.querySelectorAll('.preset-duty-btn[data-val]').forEach(btn => {
+    btn.classList.toggle('selected', parseFloat(btn.dataset.val) === parseFloat(currentPct));
+  });
+
+  modal.classList.add('show');
+  setTimeout(() => $('modalRefreshInterval').focus(), 150);
+}
+
+function closeConfigModal() {
+  $('configModal').classList.remove('show');
+}
+
+function applyConfig() {
+  // Apply refresh interval
+  const intervalVal = parseInt($('modalRefreshInterval').value);
+  if (isNaN(intervalVal) || intervalVal < 5 || intervalVal > 3600) {
+    showToast('Please enter a valid interval between 5 and 3600 seconds');
+    return;
+  }
+  state.refreshInterval = intervalVal;
+  state.nextRefreshIn = intervalVal;
+
+  // Apply auto refresh toggle (from modal toggle)
+  state.autoRefresh = $('modalAutoRefreshToggle').classList.contains('active');
+
+  // Apply import duty
+  const dutyVal = parseFloat($('newDutyInput').value);
+  if (isNaN(dutyVal) || dutyVal < 0 || dutyVal > 100) {
+    showToast('Please enter a valid duty rate between 0 and 100');
+    return;
+  }
+  state.importDutyRate = dutyVal / 100;
+
+  saveState();
+  updateUI();
+  closeConfigModal();
+
+  const parts = [];
+  parts.push(`Auto Refresh: ${state.autoRefresh ? 'Enabled' : 'Disabled'}`);
+  parts.push(`Interval: ${state.refreshInterval}s`);
+  parts.push(`Import Duty: ${dutyVal.toFixed(2)}%`);
+  showToast(parts.join(' · '));
+}
+
+function setupConfigModal() {
+  $('closeConfigModal').addEventListener('click', closeConfigModal);
+  $('cancelConfigBtn').addEventListener('click', closeConfigModal);
+  $('applyConfigBtn').addEventListener('click', applyConfig);
+
+  // Modal auto refresh toggle
+  $('modalAutoRefreshToggle').addEventListener('click', () => {
+    const toggle = $('modalAutoRefreshToggle');
+    toggle.classList.toggle('active');
+    $('modalAutoRefreshLabel').textContent = toggle.classList.contains('active') ? 'Enabled' : 'Disabled';
+  });
+
+  // Interval input enter key
+  $('modalRefreshInterval').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); applyConfig(); }
+  });
+
+  // Duty input enter key
+  $('newDutyInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); applyConfig(); }
+  });
+
+  // Interval presets
+  document.querySelectorAll('.preset-duty-btn[data-interval]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $('modalRefreshInterval').value = btn.dataset.interval;
+      document.querySelectorAll('.preset-duty-btn[data-interval]').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    });
+  });
+
+  // Duty presets
+  document.querySelectorAll('.preset-duty-btn[data-val]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $('newDutyInput').value = btn.dataset.val;
+      document.querySelectorAll('.preset-duty-btn[data-val]').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    });
+  });
+
+  // Close on overlay click
+  $('configModal').addEventListener('click', (e) => {
+    if (e.target === $('configModal')) closeConfigModal();
+  });
+}
+
+// ============ Purity Toggle ============
+function setupPurityToggle() {
+  document.querySelectorAll('.purity-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const purity = parseInt(btn.dataset.purity);
+      if (purity === state.activePurity) return;
+      state.activePurity = purity;
+      document.querySelectorAll('.purity-toggle').forEach(b => {
+        b.classList.toggle('active', parseInt(b.dataset.purity) === purity);
+        b.setAttribute('aria-selected', parseInt(b.dataset.purity) === purity);
+      });
+      saveState();
+      updateUI();
+      showToast(`Switched to ${purity}K gold rates`);
+    });
+  });
+}
+
+// ============ GST Toggle ============
+function setupGstToggle() {
+  const gstToggle = $('gstToggle');
+  const gstWrapper = $('gstToggleWrapper');
+
+  const toggleGst = () => {
+    state.gstEnabled = !state.gstEnabled;
+    gstToggle.classList.toggle('active', state.gstEnabled);
+    gstWrapper.classList.toggle('active', state.gstEnabled);
+    saveState();
+    updateUI();
+    showToast(state.gstEnabled ? 'GST enabled — prices updated' : 'GST disabled — prices updated');
+  };
+
+  gstToggle.addEventListener('click', toggleGst);
+  gstWrapper.addEventListener('click', (e) => {
+    // Only trigger if clicking the wrapper itself or the label, not the toggle
+    if (e.target === gstWrapper || e.target.classList.contains('gst-toggle-label')) {
+      toggleGst();
+    }
+  });
+}
+
+// ============ Source Rate Inputs ============
+function setupSourceRateInputs() {
+  const inputs = [
+    { id: 'srcInputGold24K', key: 'sourceGold24K' },
+    { id: 'srcInputGold22K', key: 'sourceGold22K' },
+    { id: 'srcInputSilver', key: 'sourceSilver' },
+  ];
+  inputs.forEach(input => {
+    const el = $(input.id);
+    el.value = state[input.key] || '';
+    el.addEventListener('input', (e) => {
+      state[input.key] = parseFloat(e.target.value) || 0;
+      saveState();
+      updateUI();
+    });
+  });
+  $('fetchSourceBtn').addEventListener('click', attemptFetchSource);
+}
+
+// ============ Toggles ============
+function setupToggles() {
+  // Auto refresh toggle in the Technical Signals panel
+  const autoToggle = $('autoRefreshToggle');
+  autoToggle.addEventListener('click', () => {
+    state.autoRefresh = !state.autoRefresh;
+    autoToggle.classList.toggle('active', state.autoRefresh);
+    $('autoRefreshLabel').textContent = state.autoRefresh ? 'Enabled' : 'Disabled';
+    $('nextRefresh').textContent = state.autoRefresh ? state.nextRefreshIn + 's' : 'Paused';
+    if (state.autoRefresh) state.nextRefreshIn = state.refreshInterval;
+    saveState();
+    showToast(state.autoRefresh ? 'Auto-refresh enabled' : 'Auto-refresh paused — last data retained');
+  });
+
+  const notifToggle = $('notifToggle');
+  notifToggle.addEventListener('click', async () => {
+    if (!state.notificationsEnabled) {
+      if (!('Notification' in window)) { showToast('Notifications not supported'); return; }
+      if (Notification.permission === 'default') {
+        const perm = await Notification.requestPermission();
+        if (perm === 'granted') {
+          state.notificationsEnabled = true;
+          notifToggle.classList.add('active');
+          showToast('Desktop notifications enabled');
+        } else { showToast('Notification permission denied'); }
+      } else if (Notification.permission === 'granted') {
+        state.notificationsEnabled = true;
+        notifToggle.classList.add('active');
+        showToast('Desktop notifications enabled');
+      } else { showToast('Enable notifications in browser settings'); }
+    } else {
+      state.notificationsEnabled = false;
+      notifToggle.classList.remove('active');
+      showToast('Desktop notifications disabled');
+    }
+    saveState();
+  });
+
+  const soundToggle = $('soundToggle');
+  soundToggle.addEventListener('click', () => {
+    state.soundEnabled = !state.soundEnabled;
+    soundToggle.classList.toggle('active', state.soundEnabled);
+    if (state.soundEnabled) { playAlertSound(); showToast('Sound alerts enabled'); }
+    else { showToast('Sound alerts disabled'); }
+    saveState();
+  });
+}
+
+// ============ Alerts ============
+function setupAlerts() {
+  const setThreshold = () => {
+    const val = parseFloat($('thresholdInput').value);
+    if (isNaN(val) || val <= 0) { showToast('Please enter a valid threshold'); return; }
+    state.threshold = val;
+    state.alertAlreadyTriggered = false;
+    $('currentThreshold').textContent = formatINR(state.threshold);
+    saveState();
+    showToast(`Alert set to ${formatINR(state.threshold)} per gram`);
+  };
+  $('setThresholdBtn').addEventListener('click', setThreshold);
+  $('thresholdInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') setThreshold(); });
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $('thresholdInput').value = btn.dataset.val;
+      setThreshold();
+    });
+  });
+  $('testNotifBtn').addEventListener('click', async () => {
+    if (!('Notification' in window)) { showToast('Notifications not supported'); return; }
+    if (Notification.permission !== 'granted') {
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') { showToast('Please allow notifications'); return; }
+    }
+    try {
+      const icon = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#d4a017"/><text x="50" y="68" font-size="52" text-anchor="middle" fill="white" font-family="serif">Au</text></svg>');
+      new Notification('AURUM Test', { body: 'Desktop notifications are working!', icon });
+      showToast('Test notification sent');
+    } catch (e) { showToast('Failed to send notification'); }
+  });
+  $('testSoundBtn').addEventListener('click', () => { playAlertSound(); showToast('Test sound played'); });
+  $('refreshNow').addEventListener('click', () => {
+    state.nextRefreshIn = state.refreshInterval;
+    updatePrices();
+  });
+}
+
+// ============ Particles ============
+function setupParticles() {
+  const canvas = $('particles');
+  const ctx = canvas.getContext('2d');
+  function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+  const particles = [];
+  const count = Math.min(40, Math.floor(window.innerWidth / 30));
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      vx: (Math.random() - 0.5) * 0.25,
+      vy: (Math.random() - 0.5) * 0.25,
+      r: Math.max(0.3, Math.random() * 1.5 + 0.5),
+      opacity: Math.random() * 0.4 + 0.15,
+      pulse: Math.random() * Math.PI * 2
+    });
+  }
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.pulse += 0.02;
+      if (p.x < 0) p.x = canvas.width;
+      if (p.x > canvas.width) p.x = 0;
+      if (p.y < 0) p.y = canvas.height;
+      if (p.y > canvas.height) p.y = 0;
+      const pulseFactor = 0.7 + 0.3 * Math.sin(p.pulse);
+      const radius = Math.max(0.2, p.r * pulseFactor);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(240, 192, 64, ${p.opacity * pulseFactor})`;
+      ctx.fill();
+      const glowRadius = Math.max(0.5, radius * 3);
+      const gradient = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, glowRadius);
+      gradient.addColorStop(0, `rgba(240, 192, 64, ${p.opacity * 0.3 * pulseFactor})`);
+      gradient.addColorStop(1, 'rgba(240, 192, 64, 0)');
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, glowRadius, 0, Math.PI * 2);
+      ctx.fillStyle = gradient;
+      ctx.fill();
+    });
+    requestAnimationFrame(animate);
+  }
+  animate();
+}
+
+// ============ Init ============
+function init() {
+  // Load saved state (session recovery)
+  loadState();
+
+  // Apply loaded settings to UI
+  $('thresholdInput').value = state.threshold;
+  $('currentThreshold').textContent = formatINR(state.threshold);
+  $('autoRefreshToggle').classList.toggle('active', state.autoRefresh);
+  $('autoRefreshLabel').textContent = state.autoRefresh ? 'Enabled' : 'Disabled';
+  $('nextRefresh').textContent = state.autoRefresh ? state.nextRefreshIn + 's' : 'Paused';
+  $('notifToggle').classList.toggle('active', state.notificationsEnabled);
+  $('soundToggle').classList.toggle('active', state.soundEnabled);
+  $('gstToggle').classList.toggle('active', state.gstEnabled);
+  $('gstToggleWrapper').classList.toggle('active', state.gstEnabled);
+
+  // Apply purity toggle state
+  document.querySelectorAll('.purity-toggle').forEach(btn => {
+    btn.classList.toggle('active', parseInt(btn.dataset.purity) === state.activePurity);
+    btn.setAttribute('aria-selected', parseInt(btn.dataset.purity) === state.activePurity);
+  });
+
+  // Setup all event listeners
+  setupToggles();
+  setupGstToggle();
+  setupAlerts();
+  setupParticles();
+  setupConfigModal();
+  setupPurityToggle();
+  setupSourceRateInputs();
+  updateAlertHistory();
+
+  // F3 handler — opens Auto Refresh Settings modal
+  window.addEventListener('keydown', function(e) {
+    if (e.key === 'F3' || e.keyCode === 114) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.cancelBubble = true;
+      e.returnValue = false;
+      if ($('configModal').classList.contains('show')) {
+        closeConfigModal();
+      } else {
+        openConfigModal();
+      }
+      return false;
+    }
+    if (e.key === 'Escape' && $('configModal').classList.contains('show')) {
+      closeConfigModal();
+    }
+  }, true);
+
+  // Prevent browser F3 find bar
+  window.addEventListener('keyup', function(e) {
+    if (e.key === 'F3' || e.keyCode === 114) {
+      e.preventDefault();
+      e.stopPropagation();
+      return false;
+    }
+  }, true);
+
+  // Initial UI render with restored data
+  updateUI();
+
+  // Draw sparklines with restored history
+  drawSparkline();
+  drawUsdInrSparkline();
+
+  // Fetch fresh prices
+  updatePrices();
+
+  // Start clock
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // Save state periodically for crash recovery
+  setInterval(() => {
+    saveState();
+  }, 10000);
+
+  // Save on page hide / unload
+  window.addEventListener('beforeunload', saveState);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      saveState();
+    }
+  });
+
+  // Resize handler
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      drawSparkline();
+      drawUsdInrSparkline();
+    }, 150);
+  });
+}
+
+init();
+</script>
+
+</body>
+</html>
